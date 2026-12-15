@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>2027</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="2027">
+<meta name="theme-color" content="#0b0809">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b0809;--card:#171113;--card2:#201719;--line:#2c2224;--ink:#f6eeee;--mute:#9a8b8d;--red:#e0153a;--red2:#ff4d6a;--ok:#2fd27a;--gold:#ffc24a;--ease:cubic-bezier(.2,.9,.25,1.15);--soft:cubic-bezier(.25,.8,.25,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,-apple-system,"SF Pro Rounded",system-ui,sans-serif;overscroll-behavior:none}
+body{min-height:100dvh;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .5s var(--soft),visibility .5s}
+#splash b{font-size:96px;font-weight:900;letter-spacing:-.05em;background:linear-gradient(135deg,#fff 20%,var(--red2) 60%,var(--red));-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop 1s var(--ease) both}
+#splash.out{opacity:0;visibility:hidden}
+@keyframes pop{0%{transform:scale(.6);opacity:0;filter:blur(12px)}100%{transform:none;opacity:1;filter:none}}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.top small{display:block;color:var(--red2);font-weight:700;font-size:14px;margin-bottom:4px}
+.top h1{font-size:38px}
+.pill{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;white-space:nowrap;transition:transform .2s var(--ease)}
+.pill:active{transform:scale(.92)}
+.count{margin:0 0 14px;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,rgba(224,21,58,.22),rgba(224,21,58,.05));border:1px solid rgba(224,21,58,.35);font-size:14px;font-weight:600}
+.count:empty{display:none}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;border-radius:14px;background:var(--card);border:1px solid transparent;transition:transform .25s var(--ease),background .25s}
+.wd:active{transform:scale(.9)}
+.wd span{font-size:11px;color:var(--mute);font-weight:700}
+.wd b{font-size:17px;font-weight:800}
+.wd i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.wd.half i{background:var(--gold)}.wd.full i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.wd.on{background:var(--red);border-color:var(--red2)}.wd.on span{color:#ffd5dc}
+.wd.now:not(.on){border-color:var(--red)}
+.wd.off{opacity:.25;pointer-events:none}
+
+/* stage / swipe */
+.stage{position:relative;touch-action:pan-y}
+.slide-l{animation:sl .38s var(--soft)}.slide-r{animation:sr .38s var(--soft)}
+@keyframes sl{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sr{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+
+/* poster */
+.poster{position:relative;border-radius:26px;overflow:hidden;padding:22px 22px 20px;min-height:236px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+.poster::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(120% 80% at 85% 0%,var(--c2) 0%,transparent 60%),linear-gradient(160deg,var(--c1),#050304 90%)}
+.poster::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.18) 45%,transparent 60%);transform:translateX(-120%);animation:shine 1.6s .25s var(--soft) forwards}
+@keyframes shine{to{transform:translateX(120%)}}
+.strip{position:absolute;top:0;bottom:0;width:14px;z-index:-1;background:repeating-linear-gradient(to bottom,transparent 0 8px,rgba(0,0,0,.45) 8px 16px)}
+.strip.l{left:6px}.strip.r{right:6px}
+.poster .lab{position:absolute;top:18px;left:24px;font-size:12px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.poster .yr{position:absolute;top:12px;right:24px;font-size:54px;font-weight:900;color:rgba(255,255,255,.12);letter-spacing:-.04em}
+.poster h2{font-size:clamp(30px,9vw,44px);color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.5);padding:0 6px;animation:rise .6s .1s var(--ease) both}
+.poster p{margin:8px 6px 0;color:rgba(255,255,255,.78);font-size:14px;font-weight:600;animation:rise .6s .2s var(--ease) both}
+@keyframes rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+
+/* ring + tasks */
+.prog{display:flex;align-items:center;gap:14px;margin:18px 2px 12px}
+.ring{width:60px;height:60px;flex:none}
+.ring circle{fill:none;stroke-width:7}.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:url(#g);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .7s var(--ease)}
+.prog h3{font-size:20px}.prog p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tasks{display:grid;gap:10px}
+.task{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;min-height:70px;transition:transform .25s var(--ease),background .3s,border-color .3s;animation:rise .5s var(--ease) both}
+.task:nth-child(2){animation-delay:.06s}.task:nth-child(3){animation-delay:.12s}
+.task:active{transform:scale(.96)}
+.task .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card2);color:var(--red2);transition:background .3s,color .3s}.task .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.task.done .ic{background:rgba(47,210,122,.18);color:var(--ok)}
+.task .tx{flex:1}.task .t{font-weight:800;font-size:17px}.task .s{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk{flex:none;width:32px;height:32px;border-radius:50%;border:2.5px solid #4a3c3e;display:grid;place-items:center;transition:all .35s var(--ease)}
+.chk svg{width:16px;height:16px;stroke:#fff;stroke-width:3.5;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s .1s var(--soft)}
+.task.done{background:linear-gradient(90deg,rgba(47,210,122,.14),var(--card) 70%);border-color:rgba(47,210,122,.4)}
+.task.done .chk{background:var(--ok);border-color:var(--ok);transform:scale(1.08);box-shadow:0 0 16px rgba(47,210,122,.5)}
+.task.done .chk svg{stroke-dashoffset:0}
+.task.rest{opacity:.5;pointer-events:none}.task.rest .chk{border-style:dashed}
+.task.bump{animation:bump .45s var(--ease)}
+@keyframes bump{40%{transform:scale(1.04)}}
+
+/* month bars */
+.sec{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px}
+.sec h3{font-size:15px;color:var(--mute);font-weight:700;margin-bottom:6px}
+.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 48px;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:600}
+.bar .tr{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--red),var(--red2));width:0;transition:width .9s var(--soft)}
+.bar b{text-align:right}
+.cta{display:block;width:100%;margin-top:14px;min-height:54px;border-radius:18px;background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;font-weight:800;font-size:16px;box-shadow:0 10px 24px -8px rgba(224,21,58,.7);transition:transform .2s var(--ease);animation:glow 2s ease-in-out infinite}
+.cta:active{transform:scale(.96)}
+@keyframes glow{50%{box-shadow:0 10px 34px -4px rgba(224,21,58,.95)}}
+
+/* objectives */
+.hero{border-radius:26px;padding:20px;background:radial-gradient(120% 90% at 100% 0%,#ff4d6a 0%,transparent 55%),linear-gradient(150deg,#a00f2a,#3a0611);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;margin-bottom:16px;box-shadow:0 18px 40px -14px rgba(224,21,58,.6)}
+.hero b{display:block;font-size:32px;font-weight:900;letter-spacing:-.03em}.hero span{font-size:12px;color:#ffd0d8;font-weight:600}
+.mon{background:var(--card);border:1px solid var(--line);border-radius:22px;margin-bottom:12px;overflow:hidden;transition:border-color .3s;animation:rise .5s var(--ease) both}
+.mon.cur{border-color:var(--red)}
+.mon .hd{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;text-align:left}
+.mon .hd h2{font-size:24px;flex:1}
+.tag{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--mute);white-space:nowrap}
+.tag.ok{background:rgba(47,210,122,.18);color:var(--ok)}.tag.go{background:var(--red);color:#fff}
+.mon .arw{transition:transform .35s var(--ease);color:var(--mute)}
+.mon.open .arw{transform:rotate(90deg)}
+.body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--soft)}
+.mon.open .body{grid-template-rows:1fr}
+.body>div{overflow:hidden;padding:0 18px}
+.mon.open .body>div{padding-bottom:16px}
+.obj{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);font-weight:600}
+.obj .chk{width:28px;height:28px}
+.obj.done .chk{background:var(--ok);border-color:var(--ok);box-shadow:0 0 12px rgba(47,210,122,.5)}
+.obj.done .chk svg{stroke-dashoffset:0}
+.obj.done span{color:var(--mute);text-decoration:line-through}
+.obj:disabled{cursor:default}.obj:disabled .chk{opacity:.35}
+.lock{font-size:13px;color:var(--mute);padding-top:10px;border-top:1px solid var(--line)}
+.stamp{margin-top:12px;text-align:center;font-weight:900;font-size:22px;color:var(--ok);letter-spacing:.08em;border:3px solid var(--ok);border-radius:14px;padding:8px;transform:rotate(-3deg);animation:stamp .5s var(--ease) both}
+@keyframes stamp{from{transform:scale(2) rotate(-12deg);opacity:0}to{transform:rotate(-3deg);opacity:1}}
+
+/* views + tabbar */
+.view{display:none}.view.on{display:block;animation:fade .35s var(--soft)}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(320px,calc(100% - 36px));height:62px;border-radius:999px;background:rgba(32,23,25,.72);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:1fr 1fr;padding:6px;z-index:10;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.tabbar .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc(50% - 6px);border-radius:999px;background:var(--red);transition:transform .45s var(--ease)}
+.tabbar.o .ind{transform:translateX(100%)}
+.tabbar button{position:relative;z-index:1;font-weight:800;font-size:15px;color:var(--mute);transition:color .3s}
+.tabbar button.on{color:#fff}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-150%);background:var(--ok);color:#04140b;font-weight:800;padding:10px 18px;border-radius:999px;z-index:45;transition:transform .5s var(--ease);white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="splash"><b>2027</b></div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d6a"/><stop offset="1" stop-color="#2fd27a"/></linearGradient></defs></svg>
+
+<div class="app">
+  <section class="view on" id="vDay">
+    <div class="top"><div><small id="dow"></small><h1 id="date"></h1></div><button class="pill" id="goToday">Aujourd'hui</button></div>
+    <div class="count" id="count"></div>
+    <div class="week" id="week"></div>
+    <div class="stage" id="stage">
+      <div class="poster" id="poster"><span class="strip l"></span><span class="strip r"></span><span class="lab">FILM DU JOUR</span><span class="yr" id="pYr"></span><h2 id="pTitle"></h2><p id="pMeta"></p></div>
+      <div class="prog"><svg class="ring" viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25"/><circle class="fg" id="ring" cx="30" cy="30" r="25" stroke-dasharray="157.1" stroke-dashoffset="157.1"/></svg><div><h3 id="pH"></h3><p id="pP"></p></div></div>
+      <div class="tasks" id="tasks"></div>
+      <div id="last"></div>
+    </div>
+    <div class="sec"><h3 id="mT"></h3><div id="bars"></div></div>
+  </section>
+
+  <section class="view" id="vObj">
+    <div class="top"><div><small>Année 2027</small><h1>Objectifs</h1></div></div>
+    <div class="hero" id="hero"></div>
+    <div id="months"></div>
+  </section>
+</div>
+
+<nav class="tabbar" id="tabbar"><span class="ind"></span><button id="tDay" class="on">Aujourd'hui</button><button id="tObj">Objectifs</button></nav>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS=[["2027-01-01", "Ex Machina", 2014, "Science-fiction", 1, 1], ["2027-01-02", "L.A. Confidential", 1997, "Thriller / Policier", 1, 1], ["2027-01-03", "Manchester by the Sea", 2016, "Drame", 0, 0], ["2027-01-04", "À couteaux tirés", 2019, "Thriller / Policier", 1, 1], ["2027-01-05", "Mystic River", 2003, "Thriller / Policier", 1, 1], ["2027-01-06", "AlphaGo", 2017, "Documentaire / Biopic", 0, 1], ["2027-01-07", "La Liste de Schindler", 1993, "Drame", 1, 1], ["2027-01-08", "Everest", 2015, "Documentaire / Biopic", 1, 1], ["2027-01-09", "Sans un bruit", 2018, "Horreur / Fantastique", 1, 1], ["2027-01-10", "300", 2006, "Action / Aventure", 0, 0], ["2027-01-11", "Icarus", 2017, "Documentaire / Biopic", 1, 1], ["2027-01-12", "Jean de Florette", 1986, "Classiques / Cinéma du monde", 1, 1], ["2027-01-13", "Air", 2023, "Drame", 0, 1], ["2027-01-14", "Batman Begins", 2005, "Action / Aventure", 1, 1], ["2027-01-15", "Elvis", 2022, "Documentaire / Biopic", 1, 1], ["2027-01-16", "Le Silence des agneaux", 1991, "Thriller / Policier", 1, 1], ["2027-01-17", "Trainspotting", 1996, "Classiques / Cinéma du monde", 0, 0], ["2027-01-18", "Tigre et Dragon", 2000, "Action / Aventure", 1, 1], ["2027-01-19", "Annihilation", 2018, "Science-fiction", 1, 1], ["2027-01-20", "Moonlight", 2016, "Drame", 0, 1], ["2027-01-21", "Akira", 1988, "Animation", 1, 1], ["2027-01-22", "Juno", 2007, "Comédie", 1, 1], ["2027-01-23", "Will Hunting", 1997, "Drame", 1, 1], ["2027-01-24", "Gravity", 2013, "Science-fiction", 0, 0], ["2027-01-25", "Hell or High Water", 2016, "Thriller / Policier", 1, 1], ["2027-01-26", "John Wick", 2014, "Thriller / Policier", 1, 1], ["2027-01-27", "Pirates de la Silicon Valley", 1999, "Drame", 0, 1], ["2027-01-28", "Before Sunrise", 1995, "Romance", 1, 1], ["2027-01-29", "Un prophète", 2009, "Thriller / Policier", 1, 1], ["2027-01-30", "Brice de Nice", 2005, "Comédie", 1, 1], ["2027-01-31", "Minority Report", 2002, "Science-fiction", 0, 0], ["2027-02-01", "Le Pianiste", 2002, "Drame", 1, 1], ["2027-02-02", "Un jour sans fin", 1993, "Comédie", 1, 1], ["2027-02-03", "Insomnia", 2002, "Thriller / Policier", 0, 1], ["2027-02-04", "Le Parrain", 1972, "Drame", 1, 1], ["2027-02-05", "The Babadook", 2014, "Horreur / Fantastique", 1, 1], ["2027-02-06", "The Lighthouse", 2019, "Horreur / Fantastique", 1, 1], ["2027-02-07", "Anatomie d'une chute", 2023, "Drame", 0, 0], ["2027-02-08", "Very Bad Trip", 2009, "Comédie", 1, 1], ["2027-02-09", "Tonnerre sous les tropiques", 2008, "Comédie", 1, 1], ["2027-02-10", "Il était une fois en Amérique", 1984, "Drame", 0, 1], ["2027-02-11", "Baby Driver", 2017, "Thriller / Policier", 1, 1], ["2027-02-12", "La La Land", 2016, "Drame", 1, 1], ["2027-02-13", "Shutter Island", 2010, "Thriller / Policier", 1, 1], ["2027-02-14", "Eternal Sunshine of the Spotless Mind", 2004, "Romance", 0, 0], ["2027-02-15", "The Witch", 2015, "Horreur / Fantastique", 1, 1], ["2027-02-16", "12 Years a Slave", 2013, "Drame", 1, 1], ["2027-02-17", "Free Solo", 2018, "Documentaire / Biopic", 0, 1], ["2027-02-18", "Le Fondateur", 2016, "Drame", 1, 1], ["2027-02-19", "Little Miss Sunshine", 2006, "Comédie", 1, 1], ["2027-02-20", "Les Figures de l'ombre", 2016, "Documentaire / Biopic", 1, 1], ["2027-02-21", "Top Gun", 1986, "Action / Aventure", 0, 0], ["2027-02-22", "Nope", 2022, "Horreur / Fantastique", 1, 1], ["2027-02-23", "Inside Man", 2006, "Thriller / Policier", 1, 1], ["2027-02-24", "Kingsman : Services secrets", 2014, "Comédie", 0, 1], ["2027-02-25", "District 9", 2009, "Science-fiction", 1, 1], ["2027-02-26", "BAC Nord", 2020, "Thriller / Policier", 1, 1], ["2027-02-27", "The Fabelmans", 2022, "Documentaire / Biopic", 1, 1], ["2027-02-28", "Le Dernier Samouraï", 2003, "Action / Aventure", 0, 0], ["2027-03-01", "Memento", 2000, "Thriller / Policier", 1, 1], ["2027-03-02", "Man on Wire", 2008, "Documentaire / Biopic", 1, 1], ["2027-03-03", "Coup de foudre à Notting Hill", 1999, "Romance", 0, 1], ["2027-03-04", "Avengers", 2012, "Action / Aventure", 1, 1], ["2027-03-05", "Fight Club", 1999, "Thriller / Policier", 1, 1], ["2027-03-06", "Le Seigneur des anneaux : La Communauté de l'anneau", 2001, "Action / Aventure", 1, 1], ["2027-03-07", "Klaus", 2019, "Animation", 0, 0], ["2027-03-08", "Kill Bill : Volume 1", 2003, "Action / Aventure", 1, 1], ["2027-03-09", "Fyre : The Greatest Party That Never Happened", 2019, "Documentaire / Biopic", 1, 1], ["2027-03-10", "Mad Max : Fury Road", 2015, "Science-fiction", 0, 1], ["2027-03-11", "Room", 2015, "Drame", 1, 1], ["2027-03-12", "The Dark Knight : Le Chevalier noir", 2008, "Action / Aventure", 1, 1], ["2027-03-13", "Senna", 2010, "Documentaire / Biopic", 1, 1], ["2027-03-14", "Inside Job", 2010, "Documentaire / Biopic", 0, 0], ["2027-03-15", "Call Me by Your Name", 2017, "Romance", 1, 1], ["2027-03-16", "The Revenant", 2015, "Action / Aventure", 1, 1], ["2027-03-17", "Requiem for a Dream", 2000, "Drame", 0, 1], ["2027-03-18", "OSS 117 : Le Caire, nid d'espions", 2006, "Comédie", 1, 1], ["2027-03-19", "Ray", 2004, "Documentaire / Biopic", 1, 1], ["2027-03-20", "Les Fils de l'homme", 2006, "Science-fiction", 1, 1], ["2027-03-21", "Le Garçon et le Héron", 2023, "Animation", 0, 0], ["2027-03-22", "Morse", 2008, "Horreur / Fantastique", 1, 1], ["2027-03-23", "Le Discours d'un roi", 2010, "Drame", 1, 1], ["2027-03-24", "Shrek", 2001, "Animation", 0, 1], ["2027-03-25", "Iron Man", 2008, "Action / Aventure", 1, 1], ["2027-03-26", "Pirates des Caraïbes : La Malédiction du Black Pearl", 2003, "Action / Aventure", 1, 1], ["2027-03-27", "Edge of Tomorrow", 2014, "Science-fiction", 1, 1], ["2027-03-28", "Avengers : Infinity War", 2018, "Action / Aventure", 0, 0], ["2027-03-29", "Game Night", 2018, "Comédie", 1, 1], ["2027-03-30", "Taxi Driver", 1976, "Drame", 1, 1], ["2027-03-31", "Spotlight", 2015, "Drame", 0, 1], ["2027-04-01", "O'Brother", 2000, "Comédie", 1, 1], ["2027-04-02", "Orgueil et Préjugés", 2005, "Romance", 1, 1], ["2027-04-03", "Jojo Rabbit", 2019, "Comédie", 1, 1], ["2027-04-04", "Gran Torino", 2008, "Drame", 0, 0], ["2027-04-05", "Taxi", 1998, "Comédie", 1, 1], ["2027-04-06", "Citizenfour", 2014, "Documentaire / Biopic", 1, 1], ["2027-04-07", "Your Name", 2016, "Animation", 0, 1], ["2027-04-08", "The Town", 2010, "Thriller / Policier", 1, 1], ["2027-04-09", "Les Autres", 2001, "Horreur / Fantastique", 1, 1], ["2027-04-10", "Gladiator", 2000, "Drame", 1, 1], ["2027-04-11", "Looper", 2012, "Science-fiction", 0, 0], ["2027-04-12", "Troie", 2004, "Action / Aventure", 1, 1], ["2027-04-13", "E.T. l'extra-terrestre", 1982, "Science-fiction", 1, 1], ["2027-04-14", "Speed", 1994, "Action / Aventure", 0, 1], ["2027-04-15", "Past Lives", 2023, "Drame", 1, 1], ["2027-04-16", "Palm Springs", 2020, "Comédie", 1, 1], ["2027-04-17", "Shining", 1980, "Horreur / Fantastique", 1, 1], ["2027-04-18", "Alien, le huitième passager", 1979, "Science-fiction", 0, 0], ["2027-04-19", "Shaun of the Dead", 2004, "Comédie", 1, 1], ["2027-04-20", "Le Seigneur des anneaux : Les Deux Tours", 2002, "Action / Aventure", 1, 1], ["2027-04-21", "De rouille et d'os", 2012, "Drame", 0, 1], ["2027-04-22", "Les Trois Mousquetaires : D'Artagnan", 2023, "Action / Aventure", 1, 1], ["2027-04-23", "A Beautiful Mind (Un homme d'exception)", 2001, "Documentaire / Biopic", 1, 1], ["2027-04-24", "Le Dîner de cons", 1998, "Drame", 1, 1], ["2027-04-25", "Coco", 2017, "Animation", 0, 0], ["2027-04-26", "Tenet", 2020, "Science-fiction", 1, 1], ["2027-04-27", "Mission : Impossible", 1996, "Action / Aventure", 1, 1], ["2027-04-28", "The Inventor : Out for Blood in Silicon Valley", 2019, "Documentaire / Biopic", 0, 1], ["2027-04-29", "À la recherche du bonheur", 2006, "Drame", 1, 1], ["2027-04-30", "Les Rivières pourpres", 2000, "Thriller / Policier", 1, 1], ["2027-05-01", "Vice-Versa", 2015, "Animation", 1, 1], ["2027-05-02", "Aliens, le retour", 1986, "Science-fiction", 0, 0], ["2027-05-03", "Moneyball", 2011, "Drame", 1, 1], ["2027-05-04", "Dernier train pour Busan", 2016, "Horreur / Fantastique", 1, 1], ["2027-05-05", "Il faut sauver le soldat Ryan", 1998, "Action / Aventure", 0, 1], ["2027-05-06", "Usual Suspects", 1995, "Thriller / Policier", 1, 1], ["2027-05-07", "Le Prénom", 2012, "Comédie", 1, 1], ["2027-05-08", "Le Projet Blair Witch", 1999, "Horreur / Fantastique", 1, 1], ["2027-05-09", "Les Infiltrés", 2006, "Thriller / Policier", 0, 0], ["2027-05-10", "Le Voyage de Chihiro", 2001, "Animation", 1, 1], ["2027-05-11", "Slumdog Millionaire", 2008, "Drame", 1, 1], ["2027-05-12", "The Thing", 1982, "Horreur / Fantastique", 0, 1], ["2027-05-13", "Gone Girl", 2014, "Thriller / Policier", 1, 1], ["2027-05-14", "Fantastic Mr. Fox", 2009, "Animation", 1, 1], ["2027-05-15", "Midsommar", 2019, "Horreur / Fantastique", 1, 1], ["2027-05-16", "Rain Man", 1988, "Drame", 0, 0], ["2027-05-17", "La Ligne verte", 1999, "Drame", 1, 1], ["2027-05-18", "The Truman Show", 1998, "Comédie", 1, 1], ["2027-05-19", "Joker", 2019, "Drame", 0, 1], ["2027-05-20", "Blade Runner 2049", 2017, "Science-fiction", 1, 1], ["2027-05-21", "Quand Harry rencontre Sally", 1989, "Romance", 1, 1], ["2027-05-22", "Les Aventuriers de l'arche perdue", 1981, "Action / Aventure", 1, 1], ["2027-05-23", "Millénium : Les hommes qui n'aimaient pas les femmes", 2011, "Thriller / Policier", 0, 0], ["2027-05-24", "Forrest Gump", 1994, "Drame", 1, 1], ["2027-05-25", "Uncut Gems", 2019, "Thriller / Policier", 1, 1], ["2027-05-26", "Grave", 2016, "Horreur / Fantastique", 0, 1], ["2027-05-27", "No Country for Old Men", 2007, "Thriller / Policier", 1, 1], ["2027-05-28", "Imitation Game", 2014, "Documentaire / Biopic", 1, 1], ["2027-05-29", "Nightcrawler", 2014, "Thriller / Policier", 1, 1], ["2027-05-30", "American Beauty", 1999, "Drame", 0, 0], ["2027-05-31", "Selma", 2014, "Documentaire / Biopic", 1, 1], ["2027-06-01", "Conjuring : Les Dossiers Warren", 2013, "Horreur / Fantastique", 1, 1], ["2027-06-02", "Le Château ambulant", 2004, "Animation", 0, 1], ["2027-06-03", "Platoon", 1986, "Action / Aventure", 1, 1], ["2027-06-04", "Avatar", 2009, "Science-fiction", 1, 1], ["2027-06-05", "Le Grand Bleu", 1988, "Classiques / Cinéma du monde", 1, 1], ["2027-06-06", "Steve Jobs", 2015, "Drame", 0, 0], ["2027-06-07", "Terminator", 1984, "Science-fiction", 1, 1], ["2027-06-08", "Source Code", 2011, "Science-fiction", 1, 1], ["2027-06-09", "21 Jump Street", 2012, "Comédie", 0, 1], ["2027-06-10", "Casino Royale", 2006, "Thriller / Policier", 1, 1], ["2027-06-11", "Raging Bull", 1980, "Drame", 1, 1], ["2027-06-12", "Hot Fuzz", 2007, "Comédie", 1, 1], ["2027-06-13", "Rogue One", 2016, "Science-fiction", 0, 0], ["2027-06-14", "La Belle et la Bête", 1991, "Animation", 1, 1], ["2027-06-15", "La Planète des singes : Les Origines", 2011, "Science-fiction", 1, 1], ["2027-06-16", "RoboCop", 1987, "Science-fiction", 0, 1], ["2027-06-17", "Les Gardiens de la Galaxie", 2014, "Action / Aventure", 1, 1], ["2027-06-18", "127 heures", 2010, "Documentaire / Biopic", 1, 1], ["2027-06-19", "Heat", 1995, "Thriller / Policier", 1, 1], ["2027-06-20", "Parasite", 2019, "Thriller / Policier", 0, 0], ["2027-06-21", "Million Dollar Baby", 2004, "Drame", 1, 1], ["2027-06-22", "Snatch", 2000, "Classiques / Cinéma du monde", 1, 1], ["2027-06-23", "Le Bon, la Brute et le Truand", 1966, "Action / Aventure", 0, 1], ["2027-06-24", "Léon", 1994, "Classiques / Cinéma du monde", 1, 1], ["2027-06-25", "Collateral", 2004, "Thriller / Policier", 1, 1], ["2027-06-26", "Toy Story", 1995, "Animation", 1, 1], ["2027-06-27", "Apocalypse Now", 1979, "Action / Aventure", 0, 0], ["2027-06-28", "Bohemian Rhapsody", 2018, "Documentaire / Biopic", 1, 1], ["2027-06-29", "Seul sur Mars", 2015, "Science-fiction", 1, 1], ["2027-06-30", "The Fighter", 2010, "Documentaire / Biopic", 0, 1], ["2027-07-01", "Margin Call", 2011, "Drame", 1, 1], ["2027-07-02", "The Dark Knight Rises", 2012, "Action / Aventure", 1, 1], ["2027-07-03", "Zoolander", 2001, "Comédie", 1, 1], ["2027-07-04", "Le Monde de Nemo", 2003, "Animation", 0, 0], ["2027-07-05", "Avatar : La Voie de l'eau", 2022, "Science-fiction", 1, 1], ["2027-07-06", "The Big Lebowski", 1998, "Comédie", 1, 1], ["2027-07-07", "Piège de cristal", 1988, "Action / Aventure", 0, 1], ["2027-07-08", "Ratatouille", 2007, "Animation", 1, 1], ["2027-07-09", "There Will Be Blood", 2007, "Drame", 1, 1], ["2027-07-10", "Deadpool", 2016, "Comédie", 1, 1], ["2027-07-11", "Nikita", 1990, "Classiques / Cinéma du monde", 0, 0], ["2027-07-12", "500 jours ensemble", 2009, "Romance", 1, 1], ["2027-07-13", "Jaws (Les Dents de la mer)", 1975, "Action / Aventure", 1, 1], ["2027-07-14", "Spider-Man : New Generation", 2018, "Action / Aventure", 0, 1], ["2027-07-15", "Enemy", 2013, "Thriller / Policier", 1, 1], ["2027-07-16", "Casino", 1995, "Drame", 1, 1], ["2027-07-17", "Aladdin", 1992, "Animation", 1, 1], ["2027-07-18", "Indiana Jones et le Temple maudit", 1984, "Action / Aventure", 0, 0], ["2027-07-19", "Les Affranchis", 1990, "Drame", 1, 1], ["2027-07-20", "Le Pacte des loups", 2001, "Thriller / Policier", 1, 1], ["2027-07-21", "It Follows", 2014, "Horreur / Fantastique", 0, 1], ["2027-07-22", "Voyage au bout de l'enfer", 1978, "Action / Aventure", 1, 1], ["2027-07-23", "Searching for Sugar Man", 2012, "Documentaire / Biopic", 1, 1], ["2027-07-24", "Ghost in the Shell", 1995, "Animation", 1, 1], ["2027-07-25", "Là-haut", 2009, "Animation", 0, 0], ["2027-07-26", "Scream", 1996, "Horreur / Fantastique", 1, 1], ["2027-07-27", "Snowpiercer", 2013, "Science-fiction", 1, 1], ["2027-07-28", "Mulholland Drive", 2001, "Classiques / Cinéma du monde", 0, 1], ["2027-07-29", "Wall-E", 2008, "Science-fiction", 1, 1], ["2027-07-30", "Mission : Impossible – Fallout", 2018, "Thriller / Policier", 1, 1], ["2027-07-31", "Le Fabuleux Destin d'Amélie Poulain", 2001, "Drame", 1, 1], ["2027-08-01", "L'Orphelinat", 2007, "Horreur / Fantastique", 0, 0], ["2027-08-02", "Terminator 2 : Le Jugement dernier", 1991, "Science-fiction", 1, 1], ["2027-08-03", "La Mémoire dans la peau", 2002, "Thriller / Policier", 1, 1], ["2027-08-04", "N'oublie jamais", 2004, "Romance", 0, 1], ["2027-08-05", "Toy Story 2", 1999, "Animation", 1, 1], ["2027-08-06", "Into the Wild", 2007, "Drame", 1, 1], ["2027-08-07", "In the Mood for Love", 2000, "Romance", 1, 1], ["2027-08-08", "Creed", 2015, "Drame", 0, 0], ["2027-08-09", "Memories of Murder", 2003, "Thriller / Policier", 1, 1], ["2027-08-10", "Le Sens de la fête", 2017, "Comédie", 1, 1], ["2027-08-11", "Black Swan", 2010, "Drame", 0, 1], ["2027-08-12", "Le Comte de Monte-Cristo", 2024, "Action / Aventure", 1, 1], ["2027-08-13", "La Mort dans la peau", 2004, "Thriller / Policier", 1, 1], ["2027-08-14", "Le Sixième Sens", 1999, "Horreur / Fantastique", 1, 1], ["2027-08-15", "Le Hobbit : Un voyage inattendu", 2012, "Action / Aventure", 0, 0], ["2027-08-16", "Drive", 2011, "Thriller / Policier", 1, 1], ["2027-08-17", "Cyrano de Bergerac", 1990, "Classiques / Cinéma du monde", 1, 1], ["2027-08-18", "Silver Linings Playbook (Happiness Therapy)", 2012, "Romance", 0, 1], ["2027-08-19", "Rencontres du troisième type", 1977, "Science-fiction", 1, 1], ["2027-08-20", "Vol au-dessus d'un nid de coucou", 1975, "Drame", 1, 1], ["2027-08-21", "Les Choristes", 2004, "Classiques / Cinéma du monde", 1, 1], ["2027-08-22", "Panic Room", 2002, "Thriller / Policier", 0, 0], ["2027-08-23", "Indiana Jones et la Dernière Croisade", 1989, "Action / Aventure", 1, 1], ["2027-08-24", "Titanic", 1997, "Romance", 1, 1], ["2027-08-25", "Pulp Fiction", 1994, "Thriller / Policier", 0, 1], ["2027-08-26", "Boyhood", 2014, "Drame", 1, 1], ["2027-08-27", "Spider-Man : Across the Spider-Verse", 2023, "Action / Aventure", 1, 1], ["2027-08-28", "Dragons", 2010, "Animation", 1, 1], ["2027-08-29", "Moon", 2009, "Science-fiction", 0, 0], ["2027-08-30", "The Nice Guys", 2016, "Comédie", 1, 1], ["2027-08-31", "The Whale", 2022, "Drame", 1, 1], ["2027-09-01", "Hérédité", 2018, "Horreur / Fantastique", 0, 1], ["2027-09-02", "Le Parrain, 2e partie", 1974, "Drame", 1, 1], ["2027-09-03", "Inception", 2010, "Science-fiction", 1, 1], ["2027-09-04", "Super Size Me", 2004, "Documentaire / Biopic", 1, 1], ["2027-09-05", "Nausicaä de la Vallée du Vent", 1984, "Animation", 0, 0], ["2027-09-06", "Ready Player One", 2018, "Science-fiction", 1, 1], ["2027-09-07", "Intouchables", 2011, "Drame", 1, 1], ["2027-09-08", "Les Banshees d'Inisherin", 2022, "Drame", 0, 1], ["2027-09-09", "Astérix & Obélix : Mission Cléopâtre", 2002, "Comédie", 1, 1], ["2027-09-10", "Green Book", 2018, "Drame", 1, 1], ["2027-09-11", "Prisoners", 2013, "Thriller / Policier", 1, 1], ["2027-09-12", "Us", 2019, "Horreur / Fantastique", 0, 0], ["2027-09-13", "La Haine", 1995, "Drame", 1, 1], ["2027-09-14", "Les Visiteurs", 1993, "Comédie", 1, 1], ["2027-09-15", "My Octopus Teacher", 2020, "Documentaire / Biopic", 0, 1], ["2027-09-16", "The Batman", 2022, "Action / Aventure", 1, 1], ["2027-09-17", "Le Loup de Wall Street", 2013, "Drame", 1, 1], ["2027-09-18", "Braveheart", 1995, "Drame", 1, 1], ["2027-09-19", "Impitoyable", 1992, "Action / Aventure", 0, 0], ["2027-09-20", "Logan", 2017, "Action / Aventure", 1, 1], ["2027-09-21", "La Planète des singes : L'Affrontement", 2014, "Science-fiction", 1, 1], ["2027-09-22", "Les Indestructibles", 2004, "Animation", 0, 1], ["2027-09-23", "Sully", 2016, "Documentaire / Biopic", 1, 1], ["2027-09-24", "Rocketman", 2019, "Documentaire / Biopic", 1, 1], ["2027-09-25", "Interstellar", 2014, "Science-fiction", 1, 1], ["2027-09-26", "Pretty Woman", 1990, "Romance", 0, 0], ["2027-09-27", "Mon voisin Totoro", 1988, "Animation", 1, 1], ["2027-09-28", "Blackberry", 2023, "Drame", 1, 1], ["2027-09-29", "Qu'est-ce qu'on a fait au Bon Dieu ?", 2014, "Comédie", 0, 1], ["2027-09-30", "Le Cinquième Élément", 1997, "Science-fiction", 1, 1], ["2027-10-01", "L'Étoffe des héros", 1983, "Documentaire / Biopic", 1, 1], ["2027-10-02", "Bienvenue chez les Ch'tis", 2008, "Comédie", 1, 1], ["2027-10-03", "Glass Onion", 2022, "Thriller / Policier", 0, 0], ["2027-10-04", "OSS 117 : Rio ne répond plus", 2009, "Comédie", 1, 1], ["2027-10-05", "The Raid", 2011, "Action / Aventure", 1, 1], ["2027-10-06", "Old Boy", 2003, "Thriller / Policier", 0, 1], ["2027-10-07", "First Man", 2018, "Documentaire / Biopic", 1, 1], ["2027-10-08", "Ferris Bueller's Day Off (La Folle Journée de Ferris Bueller)", 1986, "Comédie", 1, 1], ["2027-10-09", "Le Géant de fer", 1999, "Animation", 1, 1], ["2027-10-10", "1917", 2019, "Action / Aventure", 0, 0], ["2027-10-11", "Supergrave", 2007, "Comédie", 1, 1], ["2027-10-12", "Avengers : Endgame", 2019, "Action / Aventure", 1, 1], ["2027-10-13", "Toy Story 3", 2010, "Animation", 0, 1], ["2027-10-14", "Top Gun : Maverick", 2022, "Action / Aventure", 1, 1], ["2027-10-15", "Gone Baby Gone", 2007, "Thriller / Policier", 1, 1], ["2027-10-16", "Before Sunset", 2004, "Romance", 1, 1], ["2027-10-17", "Princesse Mononoké", 1997, "Animation", 0, 0], ["2027-10-18", "Downfall (La Chute)", 2004, "Documentaire / Biopic", 1, 1], ["2027-10-19", "Les Évadés", 1994, "Drame", 1, 1], ["2027-10-20", "Le Cercle des poètes disparus", 1989, "Drame", 0, 1], ["2027-10-21", "Killers of the Flower Moon", 2023, "Drame", 1, 1], ["2027-10-22", "Her", 2013, "Science-fiction", 1, 1], ["2027-10-23", "Full Metal Jacket", 1987, "Action / Aventure", 1, 1], ["2027-10-24", "Jurassic Park", 1993, "Science-fiction", 0, 0], ["2027-10-25", "The Big Short", 2015, "Drame", 1, 1], ["2027-10-26", "Point Break", 1991, "Action / Aventure", 1, 1], ["2027-10-27", "Birdman", 2014, "Drame", 0, 1], ["2027-10-28", "Django Unchained", 2012, "Action / Aventure", 1, 1], ["2027-10-29", "Le Dernier Pub avant la fin du monde", 2013, "Comédie", 1, 1], ["2027-10-30", "Le Hobbit : La Désolation de Smaug", 2013, "Action / Aventure", 1, 1], ["2027-10-31", "Halloween", 1978, "Horreur / Fantastique", 0, 0], ["2027-11-01", "Le Roi lion", 1994, "Animation", 1, 1], ["2027-11-02", "Whiplash", 2014, "Drame", 1, 1], ["2027-11-03", "Le Chat potté 2 : La Dernière Quête", 2022, "Animation", 0, 1], ["2027-11-04", "Get Out", 2017, "Horreur / Fantastique", 1, 1], ["2027-11-05", "Les Misérables", 2019, "Thriller / Policier", 1, 1], ["2027-11-06", "La vie est belle", 1997, "Drame", 1, 1], ["2027-11-07", "La Planète des singes : Suprématie", 2017, "Science-fiction", 0, 0], ["2027-11-08", "Philadelphia", 1993, "Drame", 1, 1], ["2027-11-09", "Lion", 2016, "Drame", 1, 1], ["2027-11-10", "Le Hobbit : La Bataille des cinq armées", 2014, "Action / Aventure", 0, 1], ["2027-11-11", "Wind River", 2017, "Thriller / Policier", 1, 1], ["2027-11-12", "Skyfall", 2012, "Thriller / Policier", 1, 1], ["2027-11-13", "The Holdovers", 2023, "Drame", 1, 1], ["2027-11-14", "La Vengeance dans la peau", 2007, "Thriller / Policier", 0, 0], ["2027-11-15", "Amy", 2015, "Documentaire / Biopic", 1, 1], ["2027-11-16", "Babylon", 2022, "Drame", 1, 1], ["2027-11-17", "Before Midnight", 2013, "Romance", 0, 1], ["2027-11-18", "Dunkerque", 2017, "Action / Aventure", 1, 1], ["2027-11-19", "Apollo 13", 1995, "Documentaire / Biopic", 1, 1], ["2027-11-20", "Zodiac", 2007, "Thriller / Policier", 1, 1], ["2027-11-21", "Sicario", 2015, "Thriller / Policier", 0, 0], ["2027-11-22", "Oppenheimer", 2023, "Drame", 1, 1], ["2027-11-23", "Manon des sources", 1986, "Classiques / Cinéma du monde", 1, 1], ["2027-11-24", "L'Exorciste", 1973, "Horreur / Fantastique", 0, 1], ["2027-11-25", "Delicatessen", 1991, "Classiques / Cinéma du monde", 1, 1], ["2027-11-26", "Le Prestige", 2006, "Thriller / Policier", 1, 1], ["2027-11-27", "Nomadland", 2020, "Drame", 1, 1], ["2027-11-28", "Jiro Dreams of Sushi", 2011, "Documentaire / Biopic", 0, 0], ["2027-11-29", "American History X", 1998, "Drame", 1, 1], ["2027-11-30", "Les Mitchell contre les machines", 2021, "Animation", 1, 1], ["2027-12-01", "Le Labyrinthe de Pan", 2006, "Horreur / Fantastique", 0, 1], ["2027-12-02", "Les Kaïra", 2012, "Comédie", 1, 1], ["2027-12-03", "La Mouche", 1986, "Horreur / Fantastique", 1, 1], ["2027-12-04", "Une merveilleuse histoire du temps", 2014, "Documentaire / Biopic", 1, 1], ["2027-12-05", "Flow, le chat qui n'avait plus peur de l'eau", 2024, "Animation", 0, 0], ["2027-12-06", "Scarface", 1983, "Drame", 1, 1], ["2027-12-07", "The Gentlemen", 2019, "Classiques / Cinéma du monde", 1, 1], ["2027-12-08", "Incendies", 2010, "Thriller / Policier", 0, 1], ["2027-12-09", "Seven", 1995, "Thriller / Policier", 1, 1], ["2027-12-10", "28 jours plus tard", 2002, "Horreur / Fantastique", 1, 1], ["2027-12-11", "Lincoln", 2012, "Documentaire / Biopic", 1, 1], ["2027-12-12", "Arnaque, crime et botanique", 1998, "Classiques / Cinéma du monde", 0, 0], ["2027-12-13", "The Social Network", 2010, "Drame", 1, 1], ["2027-12-14", "Inglourious Basterds", 2009, "Action / Aventure", 1, 1], ["2027-12-15", "Soul", 2020, "Animation", 0, 1], ["2027-12-16", "Il était une fois dans l'Ouest", 1968, "Action / Aventure", 1, 1], ["2027-12-17", "Le Seigneur des anneaux : Le Retour du roi", 2003, "Action / Aventure", 1, 1], ["2027-12-18", "Rush", 2013, "Drame", 1, 1], ["2027-12-19", "Kill Bill : Volume 2", 2004, "Action / Aventure", 0, 0], ["2027-12-20", "La Cité de la peur", 1994, "Comédie", 1, 1], ["2027-12-21", "Catch Me If You Can (Arrête-moi si tu peux)", 2002, "Documentaire / Biopic", 1, 1], ["2027-12-22", "The Irishman", 2019, "Drame", 0, 1], ["2027-12-23", "Love Actually", 2003, "Romance", 1, 1], ["2027-12-24", "Le Père Noël est une ordure", 1982, "Comédie", 1, 1], ["2027-12-25", "Le Mans 66", 2019, "Drame", 1, 1], ["2027-12-26", "Mary à tout prix", 1998, "Comédie", 0, 0], ["2027-12-27", "Mais qui a tué Pamela Rose ?", 2003, "Comédie", 1, 1], ["2027-12-28", "Ali", 2001, "Documentaire / Biopic", 1, 1], ["2027-12-29", "Kaamelott : Premier Volet", 2021, "Comédie", 0, 1], ["2027-12-30", "Walk the Line", 2005, "Documentaire / Biopic", 1, 1], ["2027-12-31", "The Grand Budapest Hotel", 2014, "Comédie", 1, 1], ["2028-01-01", "Everything Everywhere All at Once", 2022, "Science-fiction", 1, 1]];const OBJ=[["Moins de 103 kg", "Avoir la rémunération YouTube", "Courir 5 km en 27 min max"], ["Moins de 99 kg", "Atteindre 50k vues en moyenne", "10k abonnés", "500 € de pubs"], ["Moins de 96 kg", "Premier sponso", "1 000 € de pubs", "Heures de conduite", "Courir 5 km en 24 min"], ["Moins de 93 kg", "2 000 €/mois de pubs", "2 000 €/mois de sponso", "Courir 10 km en 50 min"], ["Moins de 91 kg", "20k abonnés", "2 500 € de pubs + 2 000 € de sponso", "Courir 12 km sans s'arrêter", "Terminer les heures de conduite"], ["Moins de 89 kg", "30k abonnés", "3 000 €/mois de pubs", "Courir 15 km en moins de 1h15", "Obtenir le permis de conduire"], ["Moins de 87 kg", "40k abonnés", "2 sponsos dans le mois", "Courir 5 km en 19 min"], ["Moins de 85 kg", "50k abonnés", "3 500 €/mois de pubs", "Courir 18 km sans s'arrêter"], ["Moins de 83,5 kg", "60k abonnés", "100k vues en moyenne par vidéo", "Courir un semi-marathon (21 km)"], ["Moins de 82 kg", "70k abonnés", "4 000 € de pubs + 3 000 € de sponso", "Courir 10 km en 38 min"], ["Moins de 81 kg", "85k abonnés", "5 000 €/mois de pubs", "Semi-marathon en moins de 1h45"], ["80 kg atteint", "100k abonnés", "10 000 € de revenus YouTube sur le mois", "Courir 10 km en 37 min"]];
+</script>
+<script>
+{
+const MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const AB=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const JF=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const JL=['D','L','M','M','J','V','S'];
+const PAL={'Science-fiction':['#0d2a52','#3aa0ff'],'Thriller / Policier':['#2a0b12','#b3122e'],'Drame':['#3b1d0e','#d5803a'],'Action / Aventure':['#3a0d06','#ff5a1f'],'Comédie':['#3d2a00','#ffbf2e'],'Horreur / Fantastique':['#120006','#7a0020'],'Animation':['#0b3040','#41d6c3'],'Documentaire / Biopic':['#16301a','#7fcf5a'],'Romance':['#3d0b24','#ff6f9b'],'Classiques / Cinéma du monde':['#2b241e','#e0c49c']};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={"sp": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12\"/></svg>", "tf": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"11\" rx=\"2\"/><path d=\"M2 19h20\"/></svg>", "fi": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4\"/></svg>", "mo": "<svg viewBox=\"0 0 24 24\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg>", "cu": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM17 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3\"/></svg>"};
+const CK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const idx={};DAYS.forEach((d,i)=>idx[d[0]]=i);
+const KEY='an2027-v1';
+let st={days:{},months:{}};
+try{const L=JSON.parse(localStorage.getItem(KEY)||'null');if(L)st={days:L.days||{},months:L.months||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const today=()=>iso(new Date());
+const todayIdx=()=>{const t=today();return t<DAYS[0][0]?0:t>DAYS[365][0]?365:idx[t]};
+const mOf=s=>s.startsWith('2028')?12:+s.slice(5,7);
+const lastOf=m=>m===12?'2027-12-31':iso(new Date(2027,m,0));
+const canVal=m=>today()>=lastOf(m);
+const dd=k=>st.days[k]||{};
+const score=i=>{const[k,,,,sp,tf]=DAYS[i],s=dd(k);let n=1+sp+tf,d=(s.f?1:0)+(sp&&s.s?1:0)+(tf&&s.t?1:0);return[d,n]};
+let cur=todayIdx(),open=null;
+
+/* ---------- day ---------- */
+function renderWeek(){
+  const d=parse(DAYS[cur][0]),off=(d.getDay()+6)%7,t=today();let h='';
+  for(let j=0;j<7;j++){const x=new Date(d);x.setDate(d.getDate()-off+j);const k=iso(x),i=idx[k];
+    if(i===undefined){h+=`<div class="wd off"><span>${JL[x.getDay()]}</span><b>${x.getDate()}</b><i></i></div>`;continue}
+    const[a,n]=score(i);h+=`<button class="wd${i===cur?' on':''}${k===t?' now':''}${a===n?' full':a?' half':''}" data-i="${i}"><span>${JL[x.getDay()]}</span><b>${x.getDate()}</b><i></i></button>`}
+  $('week').innerHTML=h;
+}
+function renderDay(dir){
+  const[k,film,yr,genre,sp,tf]=DAYS[cur],d=parse(k),s=dd(k),t=today();
+  $('dow').textContent=k===t?'Aujourd\'hui · '+JF[d.getDay()]:JF[d.getDay()];
+  $('date').textContent=d.getDate()+' '+MO[d.getMonth()];
+  $('goToday').style.visibility=(cur===todayIdx())?'hidden':'visible';
+  let c='';if(t<DAYS[0][0]){const n=Math.round((parse(DAYS[0][0])-parse(t))/864e5);c=`Le programme démarre le 1er janvier · J-${n}`}
+  $('count').textContent=c;
+  const p=$('poster'),[c1,c2]=PAL[genre]||['#2a0b12','#e0153a'];p.style.setProperty('--c1',c1);p.style.setProperty('--c2',c2);
+  $('pTitle').textContent=film;$('pYr').textContent=yr;$('pMeta').textContent=genre+' · '+yr;
+  const rows=[sp?{k:'s',ic:IC.sp,t:'Sport',s:'Séance du jour'}:{r:1,ic:IC.mo,t:'Sport',s:'Repos'},tf?{k:'t',ic:IC.tf,t:'4 h de travail',s:'Focus business'}:{r:1,ic:IC.cu,t:'Travail',s:'Repos'},{k:'f',ic:IC.fi,t:'Film',s:film}];
+  $('tasks').innerHTML=rows.map(r=>`<button class="task${r.r?' rest':''}${!r.r&&s[r.k]?' done':''}" ${r.k?`data-k="${r.k}"`:''}><span class="ic">${r.ic}</span><span class="tx"><div class="t">${r.t}</div><div class="s">${esc(r.s)}</div></span><span class="chk">${CK}</span></button>`).join('');
+  ring();
+  const m=mOf(k);$('last').innerHTML=(k===lastOf(m)&&!(st.months['m'+m]||{}).v)?`<button class="cta" id="goVal">Dernier jour du mois · Valider mes objectifs</button>`:'';
+  renderWeek();renderBars(m);
+  if(dir){const g=$('stage');g.classList.remove('slide-l','slide-r');void g.offsetWidth;g.classList.add(dir>0?'slide-l':'slide-r');
+    const pp=$('poster');pp.style.animation='none';void pp.offsetWidth;pp.style.animation='';}
+}
+function ring(){const[a,n]=score(cur);$('ring').style.strokeDashoffset=157.1*(1-a/n);
+  $('pH').textContent=a===n?'Journée bouclée':a+' sur '+n;
+  $('pP').textContent=a===n?'Impeccable, Monsieur.':a?'Encore '+(n-a)+(n-a>1?' tâches':' tâche'):'Rien de coché pour l\'instant'}
+function renderBars(m){let A=[0,0],B=[0,0],C=[0,0];
+  DAYS.forEach(x=>{if(mOf(x[0])!==m)return;const z=dd(x[0]);if(x[4]){A[1]++;if(z.s)A[0]++}if(x[5]){B[1]++;if(z.t)B[0]++}C[1]++;if(z.f)C[0]++});
+  $('mT').textContent='Bilan de '+MO[m-1];
+  $('bars').innerHTML=[['Sport',A],['Travail',B],['Films',C]].map(([l,[x,y]])=>`<div class="bar"><span>${l}</span><div class="tr"><div class="fl" data-w="${y?x/y*100:0}"></div></div><b>${x}/${y}</b></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.fl').forEach(f=>f.style.width=f.dataset.w+'%')))}
+
+/* ---------- objectives ---------- */
+function renderObj(){
+  const tm=mOf(DAYS[todayIdx()][0]);if(open===null)open=tm;let tot=0,ok=0,vm=0;
+  $('months').innerHTML=OBJ.map((list,i)=>{const m=i+1,M=st.months['m'+m]||{},dn=M.d||[],can=canVal(m);
+    list.forEach((_,j)=>{tot++;if(dn[j])ok++});if(M.v)vm++;const n=list.filter((_,j)=>dn[j]).length;
+    const tag=M.v?`<span class="tag ok">Validé ${n}/${list.length}</span>`:can?`<span class="tag go">À valider</span>`:`<span class="tag">${parse(lastOf(m)).getDate()} ${AB[i]}</span>`;
+    return `<div class="mon${m===tm?' cur':''}${m===open?' open':''}" style="animation-delay:${i*.03}s"><button class="hd" data-o="${m}"><h2>${MO[i][0].toUpperCase()+MO[i].slice(1)}</h2>${tag}<span class="arw">›</span></button><div class="body"><div>
+      ${list.map((o,j)=>`<button class="obj${dn[j]?' done':''}" data-m="${m}" data-j="${j}" ${can&&!M.v?'':'disabled'}><span class="chk">${CK}</span><span>${esc(o)}</span></button>`).join('')}
+      ${M.v?`<div class="stamp">VALIDÉ · ${n}/${list.length}</div>`:can?`<button class="cta" data-v="${m}">Valider ${MO[i]}</button>`:`<div class="lock">Se débloque le ${parse(lastOf(m)).getDate()} ${MO[i]}, dernier jour du mois.</div>`}
+    </div></div></div>`}).join('');
+  const films=DAYS.filter(x=>dd(x[0]).f).length;
+  $('hero').innerHTML=`<div><b>${ok}<small style="font-size:16px;opacity:.6">/${tot}</small></b><span>objectifs</span></div><div><b>${vm}<small style="font-size:16px;opacity:.6">/12</small></b><span>mois validés</span></div><div><b>${films}</b><span>films vus</span></div>`;
+}
+
+/* ---------- fx ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confetti(n=140){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio;const col=['#e0153a','#ff4d6a','#ffc24a','#2fd27a','#ffffff'];
+  for(let i=0;i<n;i++)parts.push({x:W/2,y:H*.42,vx:(Math.random()-.5)*26*devicePixelRatio,vy:(-Math.random()*22-6)*devicePixelRatio,g:.55*devicePixelRatio,s:(4+Math.random()*6)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:col[i%5],life:0});
+  if(!raf)tick()}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life<120&&p.y<cv.height+40);
+  for(const p of parts){p.life++;p.vy+=p.g;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.max(0,1-p.life/120);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+  raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const w=e.target.closest('.wd[data-i]');if(w){const i=+w.dataset.i;if(i!==cur){const dir=i>cur?1:-1;cur=i;renderDay(dir)}return}
+  const t=e.target.closest('.task[data-k]');if(t){const k=DAYS[cur][0],s={...dd(k)},key=t.dataset.k;s[key]=!s[key];st.days[k]=s;save();buzz();
+    t.classList.toggle('done',s[key]);t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');ring();renderWeek();renderBars(mOf(k));
+    const[a,n]=score(cur);if(s[key]&&a===n){confetti();toast('Journée bouclée')}return}
+  if(e.target.closest('#goVal')){open=mOf(DAYS[cur][0]);tab('obj');return}
+  const h=e.target.closest('.hd[data-o]');if(h){const m=+h.dataset.o;open=open===m?0:m;document.querySelectorAll('.mon').forEach((el,i)=>el.classList.toggle('open',i+1===open));return}
+  const o=e.target.closest('.obj[data-m]');if(o&&!o.disabled){const m=o.dataset.m,M={...(st.months['m'+m]||{})},d=(M.d||[]).slice();d[o.dataset.j]=!d[o.dataset.j];M.d=d;st.months['m'+m]=M;save();buzz();o.classList.toggle('done',!!d[o.dataset.j]);return}
+  const v=e.target.closest('[data-v]');if(v){const m=+v.dataset.v,M={...(st.months['m'+m]||{})};M.d=OBJ[m-1].map((_,j)=>!!(M.d||[])[j]);M.v=true;M.at=today();st.months['m'+m]=M;save();renderObj();
+    const n=M.d.filter(Boolean).length;confetti(n===M.d.length?220:90);toast(n===M.d.length?'Mois parfait':'Mois validé · '+n+'/'+M.d.length);return}
+});
+$('goToday').onclick=()=>{const n=todayIdx();const dir=n>cur?1:-1;cur=n;renderDay(dir)};
+let sx=0,sy=0;const sg=$('stage');
+sg.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+sg.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){if(dx<0&&cur<365){cur++;renderDay(1)}else if(dx>0&&cur>0){cur--;renderDay(-1)}}},{passive:true});
+function tab(w){$('vDay').classList.toggle('on',w==='day');$('vObj').classList.toggle('on',w==='obj');$('tDay').classList.toggle('on',w==='day');$('tObj').classList.toggle('on',w==='obj');$('tabbar').classList.toggle('o',w==='obj');
+  if(w==='obj')renderObj();else renderDay();scrollTo({top:0})}
+$('tDay').onclick=()=>tab('day');$('tObj').onclick=()=>tab('obj');
+let lastDay=today();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(today()!==lastDay){lastDay=today();cur=todayIdx()}renderDay();renderObj()});
+
+renderDay();renderObj();
+setTimeout(()=>$('splash').classList.add('out'),900);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
