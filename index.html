@@ -56,7 +56,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.02}
 @keyframes sr{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
 
 /* poster */
-.poster{position:relative;border-radius:26px;overflow:hidden;padding:22px 22px 20px;min-height:236px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+.poster{position:relative;border-radius:26px;overflow:hidden;padding:64px 22px 20px;min-height:236px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
 .poster::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(120% 80% at 85% 0%,var(--c2) 0%,transparent 60%),linear-gradient(160deg,var(--c1),#050304 90%)}
 .poster::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.18) 45%,transparent 60%);transform:translateX(-120%);animation:shine 1.6s .25s var(--soft) forwards}
 @keyframes shine{to{transform:translateX(120%)}}
@@ -152,11 +152,32 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .poster .acts{display:flex;align-items:center;gap:10px;margin:14px 6px 0;flex-wrap:wrap;animation:rise .6s .28s var(--ease) both}
 .watch{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:13px;border-radius:999px;padding:7px 12px}
 .watch svg{width:14px;height:14px;fill:#fff}
-.stars{display:flex;gap:2px;margin-left:auto}
-.stars button{width:30px;height:30px;display:grid;place-items:center}
-.stars svg{width:22px;height:22px;fill:rgba(255,255,255,.25);transition:fill .2s,transform .3s var(--ease)}
-.stars button.on svg{fill:var(--gold);transform:scale(1.12)}
-.stars.hide{display:none}
+.lb{display:flex;align-items:center;gap:12px;margin:14px 6px 0;padding:10px 12px;border-radius:16px;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);animation:rise .6s .34s var(--ease) both}
+.lb small{font-size:11px;font-weight:800;color:rgba(255,255,255,.6);letter-spacing:.06em;display:block;margin-bottom:2px}
+.lb .val{font-size:13px;font-weight:700;color:#00e054;min-height:18px}.lb .val.e{color:rgba(255,255,255,.5);font-weight:600}
+.stars{display:flex;gap:0;touch-action:manipulation}
+.st{position:relative;width:34px;height:34px;display:block;cursor:pointer}
+.st svg{position:absolute;inset:3px;width:28px;height:28px;pointer-events:none}
+.st .b{fill:rgba(255,255,255,.18)}
+.st .f{fill:#00e054;clip-path:inset(0 100% 0 0);transition:clip-path .25s var(--soft)}
+.st.h .f{clip-path:inset(0 50% 0 0)}.st.o .f{clip-path:inset(0 0 0 0)}
+.stars.pulse .st{animation:sp .4s var(--ease)}
+.stars.pulse .st:nth-child(2){animation-delay:.03s}.stars.pulse .st:nth-child(3){animation-delay:.06s}.stars.pulse .st:nth-child(4){animation-delay:.09s}.stars.pulse .st:nth-child(5){animation-delay:.12s}
+@keyframes sp{50%{transform:scale(1.25)}}
+.heart{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.heart svg{width:26px;height:26px;fill:none;stroke:rgba(255,255,255,.55);stroke-width:2;transition:all .3s var(--ease)}
+.heart.on svg{fill:#ff8000;stroke:#ff8000;transform:scale(1.15)}
+.heart.pop svg{animation:hp .45s var(--ease)}
+@keyframes hp{40%{transform:scale(1.5)}}
+.jr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.jr:first-child{border-top:0}
+.jr .d{flex:none;width:42px;text-align:center;font-size:11px;color:var(--mute);font-weight:700;line-height:1.1}.jr .d b{display:block;font-size:18px;color:var(--ink)}
+.jr .n{flex:1;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr .r{flex:none;color:#00e054;font-size:13px;letter-spacing:1px;white-space:nowrap}
+.jr .r i{color:#ff8000;font-style:normal;margin-left:4px}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1 1 auto;padding:0 8px;min-height:36px;border-radius:10px;background:var(--card2);font-size:12.5px;white-space:nowrap;font-weight:700;color:var(--mute)}
+.seg button.on{background:#00e054;color:#04140b}
 /* stats */
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;animation:rise .5s var(--ease) both}
@@ -210,7 +231,8 @@ textarea{width:100%;min-height:90px;margin-top:10px;border-radius:14px;border:1p
     <div class="week" id="week"></div>
     <div class="stage" id="stage">
       <div class="poster" id="poster"><span class="strip l"></span><span class="strip r"></span><span class="lab">FILM DU JOUR</span><span class="yr" id="pYr"></span><h2 id="pTitle"></h2><p id="pMeta"></p>
-        <div class="acts"><a class="watch" id="watch" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Où le regarder</a><div class="stars" id="stars"></div></div></div>
+        <div class="acts"><a class="watch" id="watch" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Où le regarder</a></div>
+        <div class="lb"><div><small>VOTRE NOTE</small><div class="stars" id="stars"></div><div class="val" id="rVal"></div></div><button class="heart" id="heart" aria-label="J'aime"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button></div></div>
       <div class="prog"><svg class="ring" viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25"/><circle class="fg" id="ring" cx="30" cy="30" r="25" stroke-dasharray="157.1" stroke-dashoffset="157.1"/></svg><div><h3 id="pH"></h3><p id="pP"></p></div></div>
       <div class="tasks" id="tasks"></div>
       <div id="last"></div>
@@ -227,6 +249,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;border-radius:14px;border:1p
   <section class="view" id="vSt">
     <div class="top"><div><small>Année 2027</small><h1>Stats</h1></div></div>
     <div class="kpis" id="kpis"></div>
+    <div class="card"><h3>Mon journal de films</h3><p class="sub" id="jSub"></p><div class="seg" id="seg"><button data-s="d" class="on">Récents</button><button data-s="r">Top notes</button><button data-s="l">Coups de cœur</button></div><div id="journal"></div></div>
     <div class="card"><h3>Poids</h3><p class="sub" id="wSub"></p>
       <div class="wbig" id="wBig"></div>
       <div class="wrow"><input id="wIn" type="number" inputmode="decimal" step="0.1" min="40" max="200" placeholder="Poids du jour (kg)"><button id="wSave">Ajouter</button></div>
@@ -269,8 +292,8 @@ const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 
 const FIRE='<svg viewBox="0 0 24 24"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>';
 const idx={};DAYS.forEach((d,i)=>idx[d[0]]=i);
 const KEY='an2027-v1';
-let st={days:{},months:{},rate:{},weight:{}};
-const load=o=>({days:o.days||{},months:o.months||{},rate:o.rate||{},weight:o.weight||{}});
+let st={days:{},months:{},rate:{},like:{},weight:{}};
+const load=o=>({days:o.days||{},months:o.months||{},rate:o.rate||{},like:o.like||{},weight:o.weight||{}});
 try{const L=JSON.parse(localStorage.getItem(KEY)||'null');if(L)st=load(L)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const today=()=>iso(new Date());
@@ -297,8 +320,15 @@ function renderWeek(){
     if(i===undefined){h+=`<div class="wd off"><span>${JL[x.getDay()]}</span><b>${x.getDate()}</b><i></i></div>`;continue}
     const[a,n]=score(i);h+=`<button class="wd${i===cur?' on':''}${k===t?' now':''}${a===n?' full':a?' half':''}" data-i="${i}"><span>${JL[x.getDay()]}</span><b>${x.getDate()}</b><i></i></button>`}
   $('week').innerHTML=h}
-function renderStars(){const k=DAYS[cur][0],r=st.rate[k]||0,s=dd(k);const el=$('stars');el.classList.toggle('hide',!s.f);
-  el.innerHTML=[1,2,3,4,5].map(n=>`<button class="${n<=r?'on':''}" data-r="${n}" aria-label="${n} étoile${n>1?'s':''}">${STAR}</button>`).join('')}
+const SV=s=>`<svg class="${s}" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>`;
+const txt=r=>'★'.repeat(Math.floor(r))+(r%1?'½':'');
+const WORD={0.5:'Nul',1:'Très mauvais',1.5:'Mauvais',2:'Bof',2.5:'Moyen',3:'Correct',3.5:'Bien',4:'Très bien',4.5:'Excellent',5:'Chef-d\'œuvre'};
+function renderStars(pulse){const k=DAYS[cur][0],r=st.rate[k]||0;const el=$('stars');
+  el.innerHTML=[1,2,3,4,5].map(n=>`<span class="st${r>=n?' o':r>=n-.5?' h':''}" data-n="${n}" role="button" aria-label="${n} étoiles">${SV('b')}${SV('f')}</span>`).join('');
+  $('rVal').textContent=r?txt(r)+' · '+WORD[r]:'Touchez pour noter · demi-étoiles ok';$('rVal').classList.toggle('e',!r);
+  $('heart').classList.toggle('on',!!st.like[k]);
+  if(pulse){el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}}
+function setRate(r){const k=DAYS[cur][0];if(st.rate[k]===r)delete st.rate[k];else{st.rate[k]=r;if(!dd(k).f)st.days[k]={...dd(k),f:true}}save();renderDay();renderStars(true)}
 function renderDay(dir){
   const[k,film,yr,genre,sp,tf]=DAYS[cur],d=parse(k),s=dd(k),t=today();
   $('dow').textContent=k===t?'Aujourd\'hui · '+JF[d.getDay()]:JF[d.getDay()];
@@ -346,7 +376,7 @@ function renderStats(){
   let sp=0,tf=0,fi=0,fullD=0;DAYS.forEach((x,i)=>{const z=dd(x[0]);if(x[4]&&z.s)sp++;if(x[5]&&z.t)tf++;if(z.f)fi++;if(full(i))fullD++});
   const rs=Object.values(st.rate);const avg=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'–';
   const[c,b]=streaks();
-  $('kpis').innerHTML=[['gold',c+' j','Série actuelle'],['gold',b+' j','Meilleure série'],['green',fullD,'Jours bouclés'],['red',sp,'Séances de sport'],['',tf*4+' h','De travail'],['',fi+(avg!=='–'?` <small style="font-size:15px;color:var(--gold)">★ ${fr(avg)}</small>`:''),'Films vus']].map(([cl,v,l],i)=>`<div class="kpi ${cl}" style="animation-delay:${i*.04}s"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('kpis').innerHTML=[['gold',c+' j','Série actuelle'],['gold',b+' j','Meilleure série'],['green',fullD,'Jours bouclés'],['red',sp,'Séances de sport'],['',tf*4+' h','De travail'],['',fi+(avg!=='–'?` <small style="font-size:15px;color:#00e054">★ ${fr(avg)}</small>`:''),'Films vus']].map(([cl,v,l],i)=>`<div class="kpi ${cl}" style="animation-delay:${i*.04}s"><b>${v}</b><span>${l}</span></div>`).join('');
   // heat
   const t=today();let h='';
   for(let m=1;m<=12;m++){const first=new Date(2027,m-1,1),off=(first.getDay()+6)%7,nd=new Date(2027,m,0).getDate();let cells='';
@@ -354,8 +384,15 @@ function renderStats(){
     for(let d=1;d<=nd;d++){const k=iso(new Date(2027,m-1,d)),i=idx[k],[a,n]=score(i);const r=a/n;cells+=`<i data-i="${i}" class="${r===1?'p3':r>=.6?'p2':r>0?'p1':''}${k===t?' now':''}"></i>`}
     h+=`<div class="hm"><small>${AB[m-1]}</small><div>${cells}</div></div>`}
   $('heat').innerHTML=h;
-  renderWeight();
+  renderJournal();renderWeight();
 }
+let jsort='d';
+function renderJournal(){document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===jsort));
+  let L=DAYS.map((x,i)=>({i,k:x[0],t:x[1],r:st.rate[x[0]]||0,l:!!st.like[x[0]]})).filter(x=>dd(x.k).f||x.r||x.l);
+  const rs=L.filter(x=>x.r),lk=L.filter(x=>x.l).length;
+  $('jSub').textContent=L.length?L.length+' film'+(L.length>1?'s vus':' vu')+(rs.length?' · moyenne '+fr((rs.reduce((a,b)=>a+b.r,0)/rs.length).toFixed(1))+' ★':'')+' · '+lk+' coup'+(lk>1?'s':'')+' de cœur':'Les films que vous cochez ou notez apparaissent ici.';
+  if(jsort==='r')L=L.filter(x=>x.r).sort((a,b)=>b.r-a.r||b.k.localeCompare(a.k));else if(jsort==='l')L=L.filter(x=>x.l).reverse();else L.reverse();
+  $('journal').innerHTML=L.slice(0,80).map(x=>{const d=parse(x.k);return `<div class="jr" data-i="${x.i}"><div class="d"><b>${d.getDate()}</b>${AB[d.getMonth()]}</div><div class="n">${esc(x.t)}</div><div class="r">${x.r?txt(x.r):''}${x.l?'<i>♥</i>':''}</div></div>`}).join('')||'<p class="sub" style="margin:6px 0 0">Rien ici pour le moment.</p>'}
 function renderWeight(){
   const ws=Object.entries(st.weight).sort((a,b)=>a[0]<b[0]?-1:1);
   const last=ws.length?ws[ws.length-1][1]:null,firstW=ws.length?ws[0][1]:null;
@@ -395,7 +432,10 @@ function go(i){if(i<0||i>365||i===cur)return;const dir=i>cur?1:-1;cur=i;renderDa
 document.addEventListener('click',e=>{
   const w=e.target.closest('.wd[data-i]');if(w){go(+w.dataset.i);return}
   const hm=e.target.closest('.hm i[data-i]');if(hm){cur=+hm.dataset.i;tab('day');return}
-  const r=e.target.closest('.stars button');if(r){const k=DAYS[cur][0],n=+r.dataset.r;if(st.rate[k]===n)delete st.rate[k];else st.rate[k]=n;save();renderStars();return}
+  const sr=e.target.closest('.st');if(sr){const b=sr.getBoundingClientRect(),n=+sr.dataset.n;setRate(e.clientX-b.left<b.width/2?n-.5:n);return}
+  if(e.target.closest('#heart')){const k=DAYS[cur][0];if(st.like[k])delete st.like[k];else{st.like[k]=true;if(!dd(k).f)st.days[k]={...dd(k),f:true}}save();renderDay();const hb=$('heart');hb.classList.add('pop');setTimeout(()=>hb.classList.remove('pop'),450);return}
+  const sg2=e.target.closest('#seg button');if(sg2){jsort=sg2.dataset.s;renderJournal();return}
+  const jr=e.target.closest('.jr[data-i]');if(jr){cur=+jr.dataset.i;tab('day');return}
   const t=e.target.closest('.task[data-k]');if(t){const k=DAYS[cur][0],s={...dd(k)},key=t.dataset.k;s[key]=!s[key];st.days[k]=s;save();
     t.classList.toggle('done',s[key]);t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');ring();renderWeek();renderBars(mOf(k));renderStreak();renderStars();
     const[a,n]=score(cur);if(s[key]&&a===n){const[c]=streaks();confetti();toast(c>=2?'Journée bouclée · série de '+c+' jours':'Journée bouclée')}return}
@@ -416,7 +456,7 @@ $('goToday').onclick=()=>go(todayIdx());
 
 /* swipe that follows the finger */
 let sx=0,sy=0,dx=0,drag=false,lock=null;const sg=$('stage');
-sg.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;drag=true;lock=null;sg.classList.remove('back','slide-l','slide-r');sg.classList.add('drag')},{passive:true});
+sg.addEventListener('touchstart',e=>{if(e.target.closest('.lb'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;drag=true;lock=null;sg.classList.remove('back','slide-l','slide-r');sg.classList.add('drag')},{passive:true});
 sg.addEventListener('touchmove',e=>{if(!drag)return;const mx=e.touches[0].clientX-sx,my=e.touches[0].clientY-sy;if(lock===null&&(Math.abs(mx)>8||Math.abs(my)>8))lock=Math.abs(mx)>Math.abs(my)?'x':'y';
   if(lock==='x'){dx=mx;const edge=(dx>0&&cur===0)||(dx<0&&cur===365);sg.style.transform=`translateX(${edge?dx*.25:dx*.85}px) rotate(${dx*.01}deg)`;sg.style.opacity=1-Math.min(.5,Math.abs(dx)/600)}},{passive:true});
 sg.addEventListener('touchend',()=>{if(!drag)return;drag=false;sg.classList.remove('drag');
