@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes séances</title>
+<meta name="description" content="Programme de musculation en 5 séances, avec chrono de repos.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Séances">
+<meta name="theme-color" content="#1c0306">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(barlow-500.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-600.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(barlow-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(barlow-condensed-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(barlow-condensed-800.woff2) format('woff2')}
+@property --acc{syntax:'<color>';inherits:true;initial-value:#e11d2e}
+@property --mid{syntax:'<color>';inherits:true;initial-value:#6b0a17}
+@property --deep{syntax:'<color>';inherits:true;initial-value:#1c0306}
+:root{color-scheme:dark;--acc:#e11d2e;--mid:#6b0a17;--deep:#1c0306;--on:#fff;transition:--acc .6s,--mid .6s,--deep .6s}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overscroll-behavior:none;-webkit-text-size-adjust:100%;color:#fff;font:500 16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(120% 70% at 50% 34%,var(--mid),var(--deep) 78%) fixed var(--deep)}
+h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:800;line-height:1;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.view{position:relative;z-index:1;min-height:100vh;min-height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
+.main{width:100%;min-height:72px;border-radius:22px;background:var(--acc);color:var(--on);font-size:20px;font-weight:700;box-shadow:0 7px 0 color-mix(in srgb,var(--acc) 62%,#000);transition:transform .1s,box-shadow .1s}
+.main:active{transform:translateY(6px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 62%,#000)}
+.soft{background:rgba(255,255,255,.13);min-height:48px;border-radius:15px;padding:0 16px;font-weight:600}
+.soft:active{background:rgba(255,255,255,.26)}.soft:disabled{opacity:.3}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{text-align:center;align-items:center;justify-content:space-between;gap:14px}
+#home h1{font-size:28px;font-weight:700}
+#go{width:min(84vw,360px,46vh);aspect-ratio:1;border-radius:50%;touch-action:pan-y;flex:none}
+#go b{display:none}
+.flat #go{background:radial-gradient(circle,#fff2 0 38%,#0003 39% 41%,transparent 42%),var(--acc);color:var(--on)}.flat #go b{display:inline;font-size:150px}
+#hName{font-size:clamp(40px,12vw,54px)}#hInfo{margin-top:8px;font-size:17px;color:#ffffffd0}
+#home .main{margin-top:18px}
+#txt,#pickBox{width:100%}
+#resume{margin-top:16px;width:100%}
+#chips{display:flex;justify-content:center;gap:6px}
+#chips button{width:48px;height:48px;display:grid;place-items:center}
+#chips i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#0b0b0c 0 20%,var(--c) 21%);opacity:.55;transition:.25s}
+#chips [aria-pressed=true] i{opacity:1;transform:scale(1.35);box-shadow:0 0 0 3px #ffffff30}
+</style>
+<main id="home" class="view">
+  <h1>Mes séances</h1>
+  <button id="go" disabled aria-label="Lancer la séance"><b class="big" id="hNum"></b></button>
+  <div id="txt"><h2 id="hName"></h2><p id="hInfo"></p><button id="go2" class="main" disabled>Chargement</button><button id="resume" class="soft" hidden></button></div>
+  <div id="pickBox"><div id="chips"></div></div>
+</main>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+#prog{display:flex;gap:5px;margin-top:12px}
+#prog i{flex:1;height:7px;border-radius:4px;background:#ffffff2b;overflow:hidden}
+#prog i::after{content:"";display:block;height:100%;width:calc(var(--w)*1%);background:#fff;border-radius:4px;transition:width .5s}
+#stage{flex:1;min-height:190px;position:relative;display:grid;place-items:center;touch-action:pan-y}
+#clock{font-size:clamp(64px,21vw,96px);font-variant-numeric:tabular-nums;opacity:0;pointer-events:none;text-shadow:0 3px 18px #000a}
+.rest #clock{opacity:1;transition:opacity .35s .75s}
+.rest.late #clock{transition:none}
+#play.rest #tip{display:none}
+#info{animation:up .45s both}
+#kick{font-size:17px;font-weight:600;color:#ffffffd0}
+#name{font-size:clamp(38px,11.5vw,54px);margin-top:4px}
+#facts{display:flex;gap:26px;margin-top:14px;align-items:flex-end}
+#facts .big{display:block;font-size:46px;white-space:nowrap}#facts span{font-size:15px;color:#ffffffc8}
+#tip{margin-top:12px;color:#ffffffe0}
+#play footer{margin-top:18px}
+@media(max-height:740px){#stage{min-height:140px}#play footer{margin-top:12px}#row{margin-top:14px}}
+#row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+</style>
+<main id="play" class="view" hidden>
+  <div class="top"><span id="pName"></span><button id="quit" class="soft">Quitter</button></div>
+  <div id="prog"></div>
+  <div id="stage"><b class="big" id="clock" role="timer"></b></div>
+  <section id="info"><p id="kick" aria-live="polite"></p><h1 id="name"></h1><div id="facts"></div><p id="tip"></p></section>
+  <footer><button id="main" class="main"></button><div id="row"><button id="b1" class="soft"></button><button id="b2" class="soft"></button></div></footer>
+</main>
+
+<style>
+#done{text-align:center;justify-content:space-between}
+#cup{flex:1;min-height:260px}
+#done h1{font-size:60px}#dTxt{margin:10px 0 24px;font-size:18px}
+</style>
+<main id="done" class="view" hidden><div id="cup"></div><div><h1>Séance terminée</h1><p id="dTxt"></p><button id="ok" class="main">Retour à l’accueil</button></div></main>
+
+<script>
+// Programme : [nom, séries, répétitions, repos en secondes, conseil]
+// Pour le cardio : [nom, 0, minutes, 0, conseil]
+// c : couleurs du disque (vif, moyen, profond, texte sur le vif)
+const P=[
+{n:'Pecs et triceps',c:['#e11d2e','#6b0a17','#1c0306','#ffffff'],e:[
+ ['Développé couché barre',4,'6-8',150,'Deux séries légères pour s’échauffer. Omoplates serrées, pieds bien au sol.'],
+ ['Développé incliné haltères',3,'8-10',120,'Banc à 30° environ. Descente contrôlée.'],
+ ['Pec fly machine',3,'12-15',75,'Coudes légèrement fléchis, une seconde de contraction.'],
+ ['Pushdown poulie barre',3,'10-12',75,'Coudes collés au corps, bras tendus en bas.'],
+ ['Extension au-dessus de la tête',3,'10-12',75,'À la poulie. Cherchez l’étirement en bas du mouvement.'],
+ ['Pompes',2,'max',75,'Arrêtez-vous quand la technique se dégrade.']]},
+{n:'Dos et biceps',c:['#1f6bff','#0b2c7a','#030a1f','#ffffff'],e:[
+ ['Tirage vertical prise large',4,'8-10',120,'Une ou deux séries légères d’abord. Tirez avec les coudes.'],
+ ['Tirage horizontal poulie',3,'8-10',120,'Dos droit, serrez les omoplates en fin de mouvement.'],
+ ['Tirage vertical prise serrée',3,'10-12',90,'Laissez le dos s’étirer en haut, sans élan.'],
+ ['Rowing machine',3,'10-12',90,'Poitrine contre l’appui, coudes loin derrière.'],
+ ['Pec deck inversé',3,'12-15',60,'Léger et propre : c’est l’arrière d’épaule qui travaille.'],
+ ['Curl barre EZ',3,'8-10',75,'Coudes fixes, descente lente.'],
+ ['Curl marteau',3,'10-12',60,'Paumes face à face, sans balancer le buste.']]},
+{n:'Jambes',c:['#ffc21a','#6b4700','#1c1200','#1c1200'],e:[
+ ['Presse à cuisses',4,'8-10',150,'Deux séries légères d’abord. Bas du dos plaqué au dossier.'],
+ ['Soulevé de terre roumain haltères',3,'8-10',120,'Dos plat, poussez les fesses en arrière. Commencez léger.'],
+ ['Leg extension',3,'12-15',75,'Une seconde de contraction en haut.'],
+ ['Leg curl',3,'10-12',75,'Retour lent, bassin plaqué.'],
+ ['Machine adducteurs',3,'12-15',60,'Amplitude confortable, sans à-coups.'],
+ ['Mollets à la presse',4,'10-15',60,'Étirement complet en bas, pause en haut.']]},
+{n:'Épaules',c:['#12b76a','#0a5232','#03160c','#03160c'],e:[
+ ['Développé haltères assis',4,'8-10',120,'Deux séries légères d’abord. Dossier presque droit, sans cambrer.'],
+ ['Développé épaules machine',3,'10-12',90,'Montez sans hausser les épaules.'],
+ ['Élévations latérales haltères',4,'12-15',60,'Montez à hauteur d’épaules, charge légère.'],
+ ['Face pull',3,'12-15',60,'Tirez vers le visage, coudes hauts.']]},
+{n:'Haut du corps et cardio',c:['#f3f1ec','#434850','#101114','#101114'],e:[
+ ['Chest press',3,'8-12',120,'Une ou deux séries légères d’abord. Poignées à hauteur de poitrine.'],
+ ['Tirage horizontal poulie',3,'8-12',120,'Dos droit, tirez vers le nombril.'],
+ ['Élévations latérales haltères',3,'12-15',60,'Contrôlez la descente.'],
+ ['Curl barre EZ',3,'10-12',75,'Coudes fixes.'],
+ ['Pushdown prise inversée',3,'10-12',75,'Paumes vers le haut, plus léger que la prise normale.'],
+ ['Cardio',0,'20',0,'Tapis, vélo ou rameur, à une allure où vous pouvez encore parler.']]}
+];
+// App partagée avec la scène 3D : fx est rempli quand la 3D est prête
+const App={fx:null,view:'home',s:{next:0,cur:null,ex:0,set:0,re:0,rd:0,at:0},fin:0};
+{
+const $=id=>document.getElementById(id),KEY='seances-v1',REPRISE=5*36e5;
+let ready=true,lastTap=0,shown='',beeped=9,ac=null,lock=null;
+const valid=x=>x&&P[x.next]&&(x.cur===null||P[x.cur]&&P[x.cur].e[x.ex]);
+const norm=x=>({next:x.next,cur:x.cur,ex:x.ex,set:x.set||0,re:x.re||0,rd:x.rd||0,at:x.at||0});
+try{const l=JSON.parse(localStorage.getItem(KEY));if(valid(l)){App.s=norm(l)}}catch(e){}
+const S=()=>App.s,exo=()=>P[S().cur].e[S().ex];
+const enCours=()=>S().cur!==null&&Date.now()-S().at<REPRISE;
+const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const mins=p=>Math.round((p.e.reduce((a,x)=>a+(x[1]?x[1]*(45+x[3])/60+1.5:+x[2]),8))/5)*5;
+
+function color(i){const r=document.documentElement.style,c=P[i].c;r.setProperty('--acc',c[0]);r.setProperty('--mid',c[1]);r.setProperty('--deep',c[2]);r.setProperty('--on',c[3])}
+
+function render(){
+  const s=S();if(App.view==='play'&&s.cur===null)App.view='home';
+  const v=App.view;for(const k of['home','play','done'])$(k).hidden=k!==v;
+  color(v==='home'?s.next:v==='done'?App.fin:s.cur);
+  if(v==='home'){
+    const p=P[s.next];
+    $('hNum').textContent=s.next+1;$('hName').textContent=p.n;
+    $('hInfo').textContent='Séance '+(s.next+1)+', '+p.e.length+' exercices, environ '+mins(p)+' min';
+    $('go').disabled=$('go2').disabled=!ready;$('go2').textContent=ready?'Je suis à la salle':'Chargement';
+    $('resume').hidden=!enCours();if(enCours())$('resume').textContent='Reprendre la séance '+(s.cur+1);
+    $('chips').innerHTML=P.map((x,i)=>`<button data-i="${i}" style="--c:${x.c[0]}" aria-pressed="${i===s.next}" aria-label="Choisir la séance ${i+1}, ${x.n}"><i></i></button>`).join('');
+  }
+  if(v==='play'){
+    const p=P[s.cur],x=exo(),nx=p.e[s.ex+1],rest=s.re>0,car=!x[1],last=!car&&s.set>=x[1];
+    $('play').classList.toggle('rest',rest);
+    $('pName').textContent='Séance '+(s.cur+1)+' : '+p.n;
+    $('prog').innerHTML=p.e.map((y,i)=>`<i style="--w:${i<s.ex?100:i>s.ex?0:y[1]?s.set/y[1]*100:rest?50:0}"></i>`).join('');
+    const y=rest&&last?nx:x; // pendant le dernier repos, on montre déjà la suite
+    $('kick').textContent=rest?(car?'C’est parti':last?'Repos, puis exercice suivant':'Repos, puis série '+(s.set+1)+' sur '+x[1]):'Exercice '+(s.ex+1)+' sur '+p.e.length;
+    $('name').textContent=y[0];$('tip').textContent=y[4];
+    const f=y[1]?[[(rest&&last?1:Math.min(s.set+1,y[1]))+'/'+y[1],'série'],[y[2],'répétitions'],[mmss(y[3]),'repos']]:[[y[2],'minutes']];
+    $('facts').innerHTML=f.map(([a,b])=>`<div><b class="big">${a}</b><span>${b}</span></div>`).join('');
+    $('main').textContent=rest?(car?'Terminer la séance':last?'Exercice suivant':'Reprendre maintenant'):car?'Lancer le chrono':'Série '+(s.set+1)+' finie';
+    $('b1').textContent=rest?'− 15 s':'Précédent';$('b2').textContent=rest?'+ 15 s':nx?'Passer l’exercice':'Terminer';
+    $('b1').disabled=!rest&&!s.ex&&!s.set;
+    const key=s.cur+'-'+(y===x?s.ex:s.ex+1);
+    if(key!==shown){shown=key;const i=$('info');i.style.animation='none';i.offsetWidth;i.style.animation=''}
+    tick();
+  }else shown='';
+  if(v==='done')$('dTxt').textContent='Bien joué, monsieur. Prochaine étape : '+P[s.next].n.toLowerCase()+'.';
+  if(App.fx)App.fx.sync();
+}
+
+// --- Son, vibration, écran allumé ---
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='transient';ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+function beep(f,d){try{if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function awake(){try{if(navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>lock=null)},()=>{})}catch(e){}}
+function asleep(){try{if(lock)lock.release()}catch(e){}}
+
+// --- Chrono : calculé sur l'heure réelle, donc juste même après une mise en veille ---
+function tick(){
+  const s=S();if(App.view!=='play'||!s.re)return;
+  const left=Math.ceil((s.re-Date.now())/1000);
+  if(left<=0){beep(880,.6);setTimeout(()=>beep(1175,.7),180);try{navigator.vibrate&&navigator.vibrate([200,100,300])}catch(e){}after();return}
+  if(left<=3&&left!==beeped)beep(520,.14);
+  beeped=left;$('clock').textContent=mmss(left);
+}
+setInterval(tick,200);
+
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S()))}catch(e){}};
+function save(o){App.s={...S(),...o,at:Date.now()};store();render()}
+
+// --- Déroulé ---
+function start(){if(!ready)return;unlockAudio();awake();App.view='play';save({cur:S().next,next:(S().next+1)%P.length,ex:0,set:0,re:0});scrollTo(0,0)}
+function finish(){App.fin=S().cur;App.view='done';asleep();save({cur:null,ex:0,set:0,re:0});scrollTo(0,0)}
+function nextExo(){if(S().ex+1<P[S().cur].e.length)save({ex:S().ex+1,set:0,re:0});else finish()}
+function after(){const x=exo();if(!x[1]||S().set>=x[1])nextExo();else save({re:0})}
+function mainTap(){
+  unlockAudio();awake();
+  const s=S(),x=exo();if(s.re)return after();
+  $('play').classList.remove('late');
+  if(!x[1]){const d=x[2]*60;return save({re:Date.now()+d*1e3,rd:d})}
+  if(s.set+1>=x[1]&&s.ex+1>=P[s.cur].e.length)return finish();
+  save({set:s.set+1,re:Date.now()+x[3]*1e3,rd:x[3]});
+}
+function adj(d){const s=S(),re=s.re+d*1e3;if(re<=Date.now())return after();save({re,rd:Math.max(s.rd+(d>0?d:0),1)})}
+// Évite qu'un double appui saute une étape
+const tap=f=>()=>{const n=Date.now();if(n-lastTap<400)return;lastTap=n;f()};
+App.choose=i=>{if(ready)save({next:(i+P.length)%P.length})};
+let sx=null,moved=false;
+$('go').onpointerdown=e=>{sx=e.clientX;moved=false;if(App.fx)App.fx.press(1)};
+addEventListener('pointerup',e=>{if(sx!==null){const d=e.clientX-sx;if(Math.abs(d)>36){moved=true;App.choose(S().next+(d<0?1:-1))}sx=null}if(App.fx)App.fx.press(0)});
+addEventListener('pointercancel',()=>{sx=null;if(App.fx)App.fx.press(0)});
+$('go').onclick=()=>{if(moved){moved=false;return}tap(start)()};
+$('go2').onclick=tap(start);
+$('main').onclick=tap(mainTap);
+$('b1').onclick=()=>{const s=S();if(s.re)return adj(-15);if(s.set)save({set:s.set-1});else if(s.ex)save({ex:s.ex-1,set:0})};
+$('b2').onclick=()=>{if(S().re)adj(15);else tap(nextExo)()};
+$('quit').onclick=()=>{App.view='home';asleep();render()};
+$('resume').onclick=tap(()=>{unlockAudio();awake();App.view='play';render()});
+$('ok').onclick=tap(()=>{App.view='home';render()});
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)App.choose(+b.dataset.i)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(App.view==='play'){if(enCours())awake();else App.view='home'}render()}});
+
+if(enCours()){App.view='play';$('play').classList.add('late')}
+render();
+}
+</script>
+<script src="three.min.js"></script>
+<script>
+{
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const flat=()=>document.body.classList.add('flat');
+const boot=()=>{
+const T=THREE,cv=document.createElement('canvas');
+const R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+document.body.prepend(cv);cv.setAttribute('aria-hidden','true');
+R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const sc=new T.Scene(),D=12,FOV=32,cam=new T.PerspectiveCamera(FOV,1,.1,60);cam.position.z=D;
+const col=h=>new T.Color(h).convertSRGBToLinear();
+
+// Studio : panneaux lumineux qui se reflètent dans le métal
+{const e=new T.Scene();e.add(new T.Mesh(new T.BoxGeometry(20,20,20),new T.MeshBasicMaterial({color:0x17171a,side:T.BackSide})));
+ for(const[x,y,z,w,h,k]of[[0,9,3,9,5,6],[-9,2,4,3,9,3.2],[9,0,2,2,10,2.4],[0,-3,9.5,12,1,.8]]){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(k,k,k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)}
+ const g=new T.PMREMGenerator(R);sc.environment=g.fromScene(e,.03).texture;g.dispose()}
+const sun=new T.DirectionalLight(0xffffff,.62);sun.position.set(-4,7,8);sc.add(sun);
+const rim=new T.PointLight(0xffffff,.35,30);rim.position.set(5,-3,5);sc.add(rim);
+
+const steel=new T.MeshStandardMaterial({color:0xc9ccd1,metalness:1,roughness:.24});
+const dark=new T.MeshStandardMaterial({color:0x0d0d10,metalness:.25,roughness:.5});
+const paint=new T.MeshStandardMaterial({color:col(P[0].c[0]),metalness:.08,roughness:.36});
+const heroPaint=paint.clone(),night=col('#141416');
+const white=new T.MeshStandardMaterial({color:0xffffff,metalness:0,roughness:.5});
+
+// Profil d'un disque : moyeu, creux, jante épaisse
+const prof=[[0,-.13],[.4,-.13],[.42,-.09],[.74,-.09],[.78,-.16],[.95,-.16],[.985,-.145],[1,-.11],[1,.11],[.985,.145],[.95,.16],[.78,.16],[.74,.09],[.42,.09],[.4,.13],[0,.13]];
+const pts=[];prof.forEach(([r,z],i)=>{const n=prof[i+1];pts.push(new T.Vector2(r,z));if(n){for(const k of[.06,.94])pts.push(new T.Vector2(r+(n[0]-r)*k,z+(n[1]-z)*k))}});
+const disc=new T.LatheGeometry(pts,96);disc.rotateX(Math.PI/2);disc.computeVertexNormals();
+const stripe=new T.RingGeometry(.615,.65,96),hubG=new T.CylinderGeometry(.2,.2,.3,48);hubG.rotateX(Math.PI/2);
+function plate(m,hub){const g=new T.Group();g.add(new T.Mesh(disc,m));
+ for(const s of[1,-1]){const r=new T.Mesh(stripe,m===paint||m===heroPaint||m.userData.w?white:steel);r.position.z=s*.094;if(s<0)r.rotation.y=Math.PI;g.add(r)}
+ if(hub)g.add(new T.Mesh(hubG,steel));return g}
+
+// Grand disque d'accueil, avec le numéro peint
+const hero=new T.Group(),hp=plate(heroPaint,false);hero.add(hp);sc.add(hero);
+const tc=document.createElement('canvas');tc.width=tc.height=1024;const tx=new T.CanvasTexture(tc);tx.encoding=T.sRGBEncoding;tx.anisotropy=4;
+const faceM=new T.MeshStandardMaterial({map:tx,transparent:true,roughness:.45,metalness:0,polygonOffset:true,polygonOffsetFactor:-2});
+const faces=[1,-1].map(s=>{const f=new T.Mesh(new T.CircleGeometry(.97,96),faceM);f.position.z=s*.165;if(s<0)f.rotation.y=Math.PI;hero.add(f);return f});
+let faceKey='';
+function paintFace(i,num){const k=i+'|'+num;if(k===faceKey)return;faceKey=k;
+ const c=tc.getContext('2d'),fam='"Barlow Condensed","Arial Narrow",sans-serif';c.clearRect(0,0,1024,1024);c.fillStyle=num?P[i].c[3]:'#ffffff';c.textAlign='center';c.textBaseline='middle';
+ if(num){c.font='800 440px '+fam;const m=c.measureText(i+1);c.fillText(i+1,512,512+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)}
+ c.font='700 74px '+fam;
+ const ring=(t,mid,flip)=>{const a=[...t],w=a.map(x=>c.measureText(x).width+9),tot=w.reduce((x,y)=>x+y,0),r=458;let p=-tot/2;a.forEach((ch,j)=>{const th=(p+w[j]/2)/r;p+=w[j];c.save();c.translate(512,512);c.rotate(flip?mid-th:mid+th);c.translate(0,flip?r:-r);c.fillText(ch,0,0);c.restore()})};
+ ring('Séance '+(i+1),0);ring(P[i].n,0,true);
+ tx.needsUpdate=true}
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 40px "Barlow Condensed"'),document.fonts.load('700 40px "Barlow Condensed"')]).then(()=>{const k=faceKey.split('|');faceKey='';if(k[1])paintFace(+k[0],k[1]==='true');wake(400)}).catch(()=>{});
+
+// 60 graduations du chrono
+const ring=new T.Group();sc.add(ring);
+const on=new T.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.3,roughness:.4}),off=new T.MeshStandardMaterial({color:0x222226,metalness:.4,roughness:.5});
+const tg=new T.BoxGeometry(.045,.15,.09),ticks=[...Array(60)].map((_,i)=>{const m=new T.Mesh(tg,on),a=i/60*Math.PI*2;m.position.set(Math.sin(a)*1.2,Math.cos(a)*1.2,0);m.rotation.z=-a;ring.add(m);return m});
+
+// Bout de barre olympique
+const bar=new T.Group();sc.add(bar);
+const cyl=(r,l,z,m)=>{const g=new T.CylinderGeometry(r,r,l,48);g.rotateX(Math.PI/2);const o=new T.Mesh(g,m);o.position.z=z;bar.add(o);return o};
+cyl(.075,6,-3.9,steel);cyl(.2,.16,-.86,steel);cyl(.125,2.1,.2,steel);cyl(.135,.05,1.27,dark);
+const base=plate(dark,true);base.position.z=-.6;bar.add(base);
+const load=[...Array(4)].map((_,i)=>{const p=plate(paint,true);p.scale.setScalar(.93);p.userData={z:6,v:0,to:6,slot:-.29+i*.31};p.visible=false;bar.add(p);return p});
+
+// Pile de disques de fin de séance, un par séance du cycle
+const pile=new T.Group();pile.rotation.x=.5;sc.add(pile);
+const stack=P.map((p,i)=>{const m=new T.MeshStandardMaterial({color:col(p.c[0]),roughness:.36,metalness:.08});m.userData.w=i<4;const g=plate(m,true);g.rotation.x=-Math.PI/2;g.userData={y:8,v:0,to:-.75+i*.33,t:0};pile.add(g);return g});
+
+// Poussière de magnésie
+const N=70,dp=new Float32Array(N*3).fill(99),dv=new Float32Array(N*3),dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(dp,3));
+const dm=new T.PointsMaterial({color:0xffffff,size:.07,transparent:true,opacity:0,depthWrite:false}),dust=new T.Points(dg,dm);dust.frustumCulled=false;sc.add(dust);
+function puff(x,y,z,r){if(calm)return;for(let i=0;i<N;i++){const a=Math.random()*6.283,k=.5+Math.random();dp.set([x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8,z],i*3);dv.set([Math.cos(a)*k*1.6,Math.sin(a)*k*1.6+.4,Math.random()*1.5],i*3)}dm.opacity=.85}
+
+let W=1,H=1,U=1,until=0,raf=0,last=0,drag=0,rx=0,pressed=0,mode='',modeAt=0,spin=0,lastI=-1,lastSet='',tone=col(P[0].c[0]),delay=0;
+const cur={hero:{x:0,y:0,s:0,ry:0},ring:{x:0,y:0,s:0},bar:{x:0,y:0,s:0,ry:0}},tgt=JSON.parse(JSON.stringify(cur));
+const spot=(id,k)=>{const r=document.getElementById(id).getBoundingClientRect();return{x:(r.left+r.width/2-W/2)*U,y:(H/2-r.top-r.height/2)*U,s:Math.min(r.width,r.height)/2*U*k}};
+function size(){W=innerWidth;H=innerHeight;if(!W||!H)return;cam.aspect=W/H;cam.updateProjectionMatrix();R.setSize(W,H,false);U=2*Math.tan(FOV*Math.PI/360)*D/H;sync()}
+function wake(ms){until=Math.max(until,performance.now()+ms);if(!raf&&!document.hidden){last=performance.now();raf=requestAnimationFrame(loop)}}
+function setMode(m){if(m===mode)return;const o=mode;mode=m;modeAt=performance.now();
+ if(m==='play'&&o==='home')tgt.hero.ry+=Math.PI*2;
+ if(m==='done')stack.forEach((p,i)=>{p.userData.y=calm?p.userData.to:7+i*3.2;p.userData.v=0;p.userData.hit=0;p.visible=i<=App.fin})}
+function sync(){
+ const s=App.s,v=App.view,i=v==='home'?s.next:v==='done'?App.fin:s.cur;
+ clearTimeout(delay);
+ if(v==='play'){
+  const x=P[s.cur].e[s.ex],k=s.cur+'-'+s.ex+'-'+s.set,rest=s.re>0;
+  load.forEach((p,j)=>{const inn=j<s.set;if(inn&&p.userData.to>5){p.visible=true;p.userData.z=6;p.userData.v=0;p.userData.hit=0}p.userData.to=inn?p.userData.slot:6});
+  // Le disque glisse sur la barre avant que le chrono prenne la place
+  if(rest&&mode!=='rest'&&x[1]&&k!==lastSet&&lastSet&&!calm)delay=setTimeout(()=>{setMode('rest');paintFace(App.s.cur,false);place();wake(1500)},720);else setMode(rest?'rest':'play');
+  lastSet=k;
+ }else{setMode(v);lastSet='';if(v==='home')load.forEach(p=>{p.userData.to=6;p.userData.z=6;p.visible=false})}
+ tone=col(P[i].c[0]);
+ if(v==='home'&&lastI>=0&&lastI!==i){const f=(i-lastI+P.length)%P.length<=2?1:-1;tgt.hero.ry-=f*Math.PI*2;setTimeout(()=>{paintFace(App.s.next,true);wake(300)},calm?0:170)}
+ else if(v==='home'||mode==='rest'||cur.hero.s<.05)paintFace(i,v==='home');
+ if(v==='home')lastI=i;
+ place();wake(2600)}
+function place(){
+ const m=mode;
+ if(m==='home'){Object.assign(tgt.hero,spot('go',.92));tgt.bar.s=tgt.ring.s=0}
+ else if(m==='done'){tgt.hero.s=tgt.bar.s=tgt.ring.s=0;const p=spot('cup',.62);pile.position.set(p.x,p.y-.1,0);pile.scale.setScalar(p.s)}
+ else{const a=spot('stage',.72),b=spot('stage',.76);
+  if(m==='play'){Object.assign(tgt.bar,{x:a.x-a.s*.1,y:a.y,s:a.s});tgt.hero.s=tgt.ring.s=0;tgt.hero.x=tgt.ring.x=b.x;tgt.hero.y=tgt.ring.y=b.y}
+  else{Object.assign(tgt.hero,b);Object.assign(tgt.ring,b);tgt.bar.s=0}}
+}
+function loop(now){
+ raf=0;const dt=Math.min((now-last)/1000,.05);last=now;
+ const e=calm?1:1-Math.exp(-dt*7.5),ez=calm?1:1-Math.exp(-dt*4.6),t=now/1000,sway=calm?0:1;
+ for(const k in cur)for(const q in cur[k])cur[k][q]+=(tgt[k][q]-cur[k][q])*(q==='ry'?ez:e);
+ paint.color.lerp(tone,e);heroPaint.color.lerp(mode==='rest'?night:tone,e);
+ const h=cur.hero,rest=mode==='rest';
+ hero.visible=h.s>.02;hero.position.set(h.x,h.y,0);hero.scale.setScalar(Math.max(h.s,.001)*(1-pressed*.07));
+ if(rest)spin-=dt*(App.s.cur!==null&&!P[App.s.cur].e[App.s.ex][1]?2.4:.35)*sway;else spin+=(Math.round(spin/6.2832)*6.2832-spin)*e;
+ hero.rotation.set(rest?0:-.16+Math.sin(t*.9)*.07*sway,h.ry+(rest?0:Math.sin(t*.7)*.3*sway+drag),spin);
+ ring.visible=cur.ring.s>.02;ring.position.set(cur.ring.x,cur.ring.y,0);ring.scale.setScalar(Math.max(cur.ring.s,.001));
+ on.color.copy(tone);on.emissive.copy(tone);if(ring.visible&&App.s.re){const f=Math.max(0,Math.min(1,(App.s.re-Date.now())/1e3/App.s.rd));ticks.forEach((m,i)=>{const lit=i<f*60;m.material=lit?on:off;const z=lit?1:.55;m.scale.y+=(z-m.scale.y)*e})}
+ const b=cur.bar;bar.visible=b.s>.02;bar.position.set(b.x,b.y,0);bar.scale.setScalar(Math.max(b.s,.001));
+ bar.rotation.set(.2+rx,.78+Math.sin(t*.6)*.09*sway+drag,0);
+ load.forEach(p=>{const u=p.userData;if(!p.visible)return;
+  if(calm)u.z=u.to;else if(u.to<5){u.v-=dt*26;u.z+=u.v*dt;if(u.z<u.to){u.z=u.to;if(!u.hit){u.hit=1;const w=new T.Vector3(0,0,u.to+.2);bar.localToWorld(w);puff(w.x,w.y,w.z,b.s);cur.bar.x-=.12}u.v=Math.abs(u.v)>1.2?-u.v*.24:0}}
+  else{u.v+=dt*24;u.z+=u.v*dt}
+  p.position.z=u.z;p.rotation.z=u.z*1.1;if(u.to>5&&u.z>=6){u.v=0;p.visible=false}});
+ pile.visible=mode==='done';
+ if(pile.visible){pile.rotation.y=calm?.4:t*.45;stack.forEach((p,i)=>{const u=p.userData;if(!calm&&p.visible){u.v-=dt*22;u.y+=u.v*dt;if(u.y<u.to){u.y=u.to;if(!u.hit){u.hit=1;puff(pile.position.x,pile.position.y+u.to*pile.scale.x,1,pile.scale.x)}u.v=Math.abs(u.v)>1.5?-u.v*.28:0}}p.position.y=u.y})}
+ if(dm.opacity>0){for(let i=0;i<N*3;i++){dp[i]+=dv[i]*dt;dv[i]*=1-dt*2}dg.attributes.position.needsUpdate=true;dm.opacity=Math.max(0,dm.opacity-dt*1.1)}
+ drag+=(dragTo-drag)*e;
+ R.render(sc,cam);
+ // Économie de batterie : la scène s'arrête quand un exercice est affiché sans rien bouger
+ if(!document.hidden&&(now<until||!calm&&mode!=='play')||calm&&rest&&!document.hidden){last=now;raf=requestAnimationFrame(loop)}
+}
+// Faire tourner l'objet au doigt
+let dragTo=0,px=null;
+for(const id of['stage','go'])document.getElementById(id).addEventListener('pointerdown',e=>{px=e.clientX});
+addEventListener('pointermove',e=>{if(px!==null){dragTo=(e.clientX-px)*.009;wake(1200)}});
+const drop=()=>{px=null;dragTo=0;wake(1600)};addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+addEventListener('scroll',()=>{place();wake(500)},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else wake(1500)});
+cv.addEventListener('webglcontextlost',()=>{cv.remove();flat();App.fx=null});
+App.fx={sync,press:v=>{pressed=v;wake(600)}};
+const ro=new ResizeObserver(size);ro.observe(document.body);addEventListener('resize',size);size();
+};
+try{if(window.THREE)boot();else flat()}catch(e){console.warn(e);flat()}
+}
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>
+</html>
